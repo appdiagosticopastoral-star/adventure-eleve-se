@@ -150,9 +150,6 @@ main{max-width:1180px;margin:0 auto;padding:20px max(4vw,16px) 60px}
       <div class="full"><label for="cbLinhas">Linhas de informação (uma por linha)</label><textarea class="campo" id="cbLinhas" maxlength="600" placeholder="Campanha: 06/12/2026 a 05/03/2027"></textarea></div>
     </div>
     <div style="margin-top:14px"><label style="font-weight:600;font-size:14px;display:block;margin-bottom:6px">Tema (cores do formulário e desenho do fundo)</label><div class="temas" id="cbTemas"></div></div>
-    <div style="margin-top:14px"><label for="cbImg" style="font-weight:600;font-size:14px;display:block;margin-bottom:6px">Imagem de fundo do topo (opcional)</label>
-      <div class="img-linha"><input id="cbImg" type="file" accept="image/jpeg,image/png,image/webp"><button class="btn sec" id="cbTiraImg" type="button" hidden>Remover imagem</button></div>
-      <p class="vazio" style="margin:6px 0 0">JPG, PNG ou WebP, até 4 MB. Prefira fotos deitadas (horizontais). Com imagem, ela fica no lugar do desenho, com as cores do tema por cima.</p></div>
     <div class="prev" id="prevBox" aria-label="Prévia"><div class="fundo" id="pvFundo"></div><span class="s" id="pvSelo"></span><h3><span id="pvTitulo"></span> <b id="pvDestaque"></b><br><span id="pvSub"></span></h3><div class="l" id="pvLinhas"></div></div>
     <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px"><button class="btn" id="cbSalvar" type="button">Salvar cabeçalho</button><span id="cbMsg" role="status"></span></div>
   </details>
@@ -275,25 +272,13 @@ const CB = ['Selo', 'Titulo', 'Destaque', 'Sub'];
 let cbTema = 'serra', cbImagem = '';
 $('#cbTemas').innerHTML = Object.entries(window.TEMAS || {}).map(([k, t]) => `<button class="tm" type="button" data-tema="${k}" aria-pressed="false"><i style="background:linear-gradient(180deg,${t.ceu[0]},${t.ceu[1]} 60%,${t.ceu[2]})"></i>${esc(t.nome)}</button>`).join('');
 $('#cbTemas').addEventListener('click', e => { const b = e.target.closest('[data-tema]'); if (!b) return; cbTema = b.dataset.tema; prevCab(); $('#cbMsg').textContent = ''; });
-$('#cbImg').addEventListener('change', async () => {
-  const f = $('#cbImg').files[0]; if (!f) return;
-  if (f.size > 4 * 1024 * 1024) { $('#cbMsg').innerHTML = '<span class="erro">A imagem passa de 4 MB. Escolha uma menor.</span>'; return; }
-  $('#cbMsg').textContent = 'Enviando imagem…';
-  const ext = (f.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg');
-  const nome = 'cabecalho-' + Date.now() + '.' + ext;
-  const { error } = await sb.storage.from('midia').upload(nome, f, { contentType: f.type, upsert: false });
-  if (error) { $('#cbMsg').innerHTML = '<span class="erro">Não foi possível enviar a imagem.</span>'; return; }
-  cbImagem = sb.storage.from('midia').getPublicUrl(nome).data.publicUrl;
-  $('#cbMsg').textContent = 'Imagem pronta. Clique em "Salvar cabeçalho" para publicar.'; prevCab();
-});
-$('#cbTiraImg').addEventListener('click', () => { cbImagem = ''; $('#cbImg').value = ''; prevCab(); $('#cbMsg').textContent = 'Imagem removida. Clique em "Salvar cabeçalho" para publicar.'; });
 function prevCab() {
   if (window.aplicarTema) window.aplicarTema(cbTema, $('#prevBox'));
   document.querySelectorAll('#cbTemas [data-tema]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tema === cbTema)));
   const pf = $('#pvFundo');
   if (cbImagem) { pf.classList.add('foto'); pf.style.backgroundImage = 'url("' + cbImagem.replace(/["\\]/g, '') + '")'; pf.innerHTML = ''; }
   else { pf.classList.remove('foto'); pf.style.backgroundImage = ''; pf.innerHTML = window.DESENHO_TOPO || ''; }
-  $('#cbTiraImg').hidden = !cbImagem;
+
   CB.forEach(k => { $('#pv' + k).textContent = $('#cb' + k).value; });
   $('#pvLinhas').innerHTML = $('#cbLinhas').value.split('\n').filter(l => l.trim()).map(l => `<span>${esc(l)}</span>`).join('');
 }
@@ -302,14 +287,14 @@ async function carregarCab() {
   const v = (data && data.valor) || {};
   $('#cbSelo').value = v.selo || ''; $('#cbTitulo').value = v.titulo || ''; $('#cbDestaque').value = v.destaque || '';
   $('#cbSub').value = v.subtitulo || ''; $('#cbLinhas').value = (v.linhas || []).join('\n');
-  cbTema = v.tema && window.TEMAS && window.TEMAS[v.tema] ? v.tema : 'serra'; cbImagem = /^https:\/\//.test(v.imagem || '') ? v.imagem : '';
+  cbTema = v.tema && window.TEMAS && window.TEMAS[v.tema] ? v.tema : 'serra'; cbImagem = '';
   prevCab();
 }
 ['#cbSelo', '#cbTitulo', '#cbDestaque', '#cbSub', '#cbLinhas'].forEach(s => $(s).addEventListener('input', () => { prevCab(); $('#cbMsg').textContent = ''; }));
 $('#cbSalvar').addEventListener('click', async () => {
   const b = $('#cbSalvar'); b.disabled = true; $('#cbMsg').textContent = 'Salvando…';
   const valor = { selo: $('#cbSelo').value.trim(), titulo: $('#cbTitulo').value.trim(), destaque: $('#cbDestaque').value.trim(),
-    subtitulo: $('#cbSub').value.trim(), linhas: $('#cbLinhas').value.split('\n').map(l => l.trim()).filter(Boolean).slice(0, 6), tema: cbTema, imagem: cbImagem };
+    subtitulo: $('#cbSub').value.trim(), linhas: $('#cbLinhas').value.split('\n').map(l => l.trim()).filter(Boolean).slice(0, 6), tema: cbTema, imagem: '' };
   const { error } = await sb.from('config').upsert({ chave: 'cabecalho', valor });
   $('#cbMsg').innerHTML = error ? '<span class="erro">Não foi possível salvar.</span>' : '<span class="ok">Salvo! O formulário já mostra o novo cabeçalho.</span>';
   b.disabled = false;
