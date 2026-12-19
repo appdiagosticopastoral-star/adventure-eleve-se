@@ -403,14 +403,12 @@ if (Object.keys(dados).length > 2) $('#salvo').textContent = 'Continuando de ond
 <div class="gav" id="gaveta" hidden role="dialog" aria-modal="true" aria-labelledby="gTit">
   <div class="pn">
     <div class="topo2"><h2 id="gTit">Área do diretor de campo</h2><button class="x" id="fecharDir" type="button" aria-label="Fechar">×</button></div>
-    <p id="gDesc">Acesso restrito à liderança. Entre para ver os registros dos colportores.</p>
+    <p id="gDesc">Acesso exclusivo do diretor de campo.</p>
     <form id="fDir" novalidate>
-      <div id="gNomeBox" hidden><label for="gNome">Seu nome</label><input id="gNome" type="text" autocomplete="name"></div>
       <label for="gEmail">E-mail</label><input id="gEmail" type="email" autocomplete="username">
       <label for="gSenha">Senha</label><input id="gSenha" type="password" autocomplete="current-password">
       <button class="btn pri" id="gEntrar" type="submit">Entrar</button>
       <div class="msg" id="gMsg" role="alert"></div>
-      <button class="link" id="gModo" type="button">Ainda não tem conta? Criar conta de líder</button>
     </form>
   </div>
 </div>
@@ -418,7 +416,7 @@ if (Object.keys(dados).length > 2) $('#salvo').textContent = 'Continuando de ond
 {
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let modo = 'entrar', ultimoFoco = null;
+let ultimoFoco = null;
 const abrir = async () => {
   if (window.sb) { try { const { data } = await window.sb.auth.getSession(); if (data && data.session) { location.href = 'painel.html'; return; } } catch (e) {} }
   ultimoFoco = document.activeElement; $('#gaveta').hidden = false; document.body.style.overflow = 'hidden'; $('#gEmail').focus();
@@ -429,36 +427,17 @@ $('#fecharDir').addEventListener('click', fechar);
 $('#gaveta').addEventListener('click', e => { if (e.target.id === 'gaveta') fechar(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#gaveta').hidden) fechar(); });
 if (location.hash === '#diretor') abrir();
-$('#gModo').addEventListener('click', () => {
-  modo = modo === 'entrar' ? 'criar' : 'entrar'; const c = modo === 'criar';
-  $('#gNomeBox').hidden = !c;
-  $('#gTit').textContent = c ? 'Criar conta de líder' : 'Área do diretor de campo';
-  $('#gDesc').textContent = c ? 'Sua conta só terá acesso às respostas depois que o administrador aprovar.' : 'Acesso restrito à liderança. Entre para ver os registros dos colportores.';
-  $('#gEntrar').textContent = c ? 'Criar conta' : 'Entrar';
-  $('#gSenha').autocomplete = c ? 'new-password' : 'current-password';
-  $('#gModo').textContent = c ? 'Já tenho conta. Entrar' : 'Ainda não tem conta? Criar conta de líder';
-  $('#gMsg').textContent = ''; $('#gMsg').className = 'msg';
-});
 $('#fDir').addEventListener('submit', async e => {
   e.preventDefault();
   const sb = window.sb, m = $('#gMsg'), b = $('#gEntrar'), rot = b.textContent;
   m.className = 'msg'; m.textContent = '';
-  const email = $('#gEmail').value.trim(), password = $('#gSenha').value, nome = $('#gNome').value.trim();
+  const email = $('#gEmail').value.trim(), password = $('#gSenha').value;
   if (!sb) { m.textContent = 'Não foi possível carregar. Verifique a internet.'; return; }
   if (!email || !password) { m.textContent = 'Preencha e-mail e senha.'; return; }
-  if (modo === 'criar' && !nome) { m.textContent = 'Informe seu nome.'; return; }
-  if (modo === 'criar' && password.length < 6) { m.textContent = 'A senha precisa ter pelo menos 6 caracteres.'; return; }
   b.disabled = true; b.textContent = 'Aguarde…';
   try {
-    if (modo === 'criar') {
-      const { data, error } = await sb.auth.signUp({ email, password, options: { data: { nome }, emailRedirectTo: location.origin + '/painel.html' } });
-      if (error) throw new Error(/registered|exists/i.test(error.message) ? 'Este e-mail já tem conta. Use "Já tenho conta. Entrar".' : /invalid/i.test(error.message) ? 'Não foi possível criar a conta com este e-mail. Confira se está certo ou avise o administrador do app.' : /rate|limit/i.test(error.message) ? 'Muitas tentativas agora. Espere alguns minutos e tente de novo.' : /password/i.test(error.message) ? 'A senha precisa ter pelo menos 6 caracteres.' : error.message);
-      if (!data.session) { m.className = 'msg ok'; m.innerHTML = 'Enviamos um e-mail de confirmação para ' + esc(email) + '. Abra o link do e-mail para continuar.'; b.disabled = false; b.textContent = rot; return; }
-      await sb.rpc('solicitar_acesso', { p_nome: nome });
-    } else {
-      const { error } = await sb.auth.signInWithPassword({ email, password });
-      if (error) throw new Error(/invalid/i.test(error.message) ? 'E-mail ou senha incorretos.' : /confirm/i.test(error.message) ? 'Confirme seu e-mail pelo link que enviamos antes de entrar.' : error.message);
-    }
+    const { error } = await sb.auth.signInWithPassword({ email, password });
+    if (error) throw new Error(/invalid/i.test(error.message) ? 'E-mail ou senha incorretos.' : error.message);
     location.href = 'painel.html';
   } catch (err) { m.textContent = err.message || 'Não foi possível entrar.'; b.disabled = false; b.textContent = rot; }
 });
