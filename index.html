@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Adventure — Eleve-se!</title>
+<meta name="description" content="Diagnóstico pessoal da Equipe Adventure — Missão Santarém 2026–2027.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: acolhedor e firme, como um guia de trilha
+   IDEA: um caderno de expedição — cada seção é uma etapa da subida
+   PICTURE: serra ao nascer do sol no topo; a trilha de 9 marcos mostra o avanço
+   COLOUR+TYPE: verde-mata dominante, laranja do sol como destaque; Barlow Condensed + Barlow
+   LAYOUT: uma coluna calma; no passo financeiro, o cálculo vivo fica fixo ao lado */
+:root{color-scheme:light dark;
+--bg:light-dark(#eef3f0,#0e1c17);--card:light-dark(#fff,#15291f);--ink:light-dark(#11241c,#e6efe9);
+--mute:light-dark(#4f6559,#a3b8ac);--line:light-dark(#d3ded7,#2a4437);--mata:#24493d;--mata2:light-dark(#2f6150,#4f9a7f);
+--sol:#ef7d1a;--solT:light-dark(#b85500,#ffab5c);--erro:light-dark(#b3261e,#ff8a80)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+button{font:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.topo{position:relative;background:var(--mata);color:#fff;overflow:hidden}
+.topo svg{position:absolute;inset:0;width:100%;height:100%}
+.topo .in{position:relative;max-width:760px;margin:0 auto;padding:34px 20px 84px}
+.topo .sel{display:inline-block;font:600 13px Barlow;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);padding:3px 10px;border-radius:99px}
+.topo h1{font-size:clamp(36px,7vw,52px);margin:12px 0 6px}
+.topo h1 b{color:#ffc27a}
+.topo p{margin:0;color:#dfeee6;font-size:16px}
+.datas{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px;font-size:14px;color:#cfe3d8}
+.datas span{white-space:nowrap}
+</style>
+<header class="topo">
+  <svg viewBox="0 0 800 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="ceu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d3d33"/><stop offset=".62" stop-color="#3b6a55"/><stop offset="1" stop-color="#e9883a"/></linearGradient>
+      <radialGradient id="brilho" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffd08a" stop-opacity=".95"/><stop offset="1" stop-color="#ffb35c" stop-opacity="0"/></radialGradient>
+    </defs>
+    <rect width="800" height="260" fill="url(#ceu)"/>
+    <circle cx="610" cy="214" r="120" fill="url(#brilho)"/>
+    <circle cx="610" cy="214" r="34" fill="#ffd9a1"/>
+    <path d="M0 210 L120 150 L190 182 L300 110 L380 160 L470 120 L560 170 L640 140 L800 200 V260 H0Z" fill="#2c5446" opacity=".85"/>
+    <path d="M300 110 L330 128 L312 132 L290 122Z" fill="#e8f1ec" opacity=".5"/>
+    <path d="M0 236 L90 200 L200 228 L330 180 L450 222 L560 196 L700 230 L800 214 V260 H0Z" fill="#1b372d"/>
+    <path d="M0 260 V248 Q200 236 400 248 T800 244 V260Z" fill="#132a22"/>
+  </svg>
+  <div class="in">
+    <span class="sel">Missão Santarém 2026–2027</span>
+    <h1>Adventure&nbsp;— <b>Eleve-se!</b><br>Estamos aqui para apoiar você.</h1>
+    <div class="datas"><span>Campanha: 06/12/2026 a 05/03/2027</span><span>Curso Transformar: 09 a 13/12/2026</span></div>
+  </div>
+</header>
+
+<style>
+.trilha{max-width:760px;margin:-54px auto 0;padding:0 16px;position:relative}
+.marcos{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:0 8px 24px rgba(10,30,22,.12)}
+.marcos .lin{display:flex;align-items:center;gap:4px}
+.marcos i{flex:1;height:6px;border-radius:9px;background:var(--line);transition:background .3s}
+.marcos i.ok{background:var(--mata2)}.marcos i.agora{background:var(--sol)}
+.marcos .leg{display:flex;justify-content:space-between;gap:10px;margin-top:8px;font-size:14px;color:var(--mute)}
+.marcos .leg b{color:var(--ink);font-weight:600}
+</style>
+<div class="trilha"><div class="marcos" aria-live="polite">
+  <div class="lin" id="barra"></div>
+  <div class="leg"><span id="legTitulo"></span><b id="legNum"></b></div>
+</div></div>
+
+<style>
+main{max-width:760px;margin:0 auto;padding:18px 16px 60px}
+.grade{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.grade.fin{grid-template-columns:minmax(0,1fr) 250px;align-items:start}
+@media(max-width:760px){.grade.fin{grid-template-columns:minmax(0,1fr)}}
+.secao{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.secao>header{background:var(--mata);color:#fff;padding:16px 20px}
+.secao>header h2{font-size:30px}
+.secao>.desc{padding:14px 20px;border-bottom:1px solid var(--line);color:var(--mute);white-space:pre-line}
+.q{padding:18px 20px;border-bottom:1px solid var(--line)}
+.q:last-child{border-bottom:0}
+.q>label,.q>.rot{display:block;font-weight:600;margin-bottom:2px}
+.q .req{color:var(--erro);white-space:nowrap}
+.q .ajuda{color:var(--mute);font-size:14px;margin:0 0 8px}
+.q .conf{display:inline-block;font-size:13px;color:var(--mata2);border:1px solid currentColor;border-radius:99px;padding:0 8px;margin-left:4px;font-weight:600;white-space:nowrap}
+input[type=text],input[type=email],input[type=tel],input[type=number],input[type=date],textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:11px 12px;min-height:46px}
+textarea{min-height:96px;resize:vertical}
+input:focus-visible,textarea:focus-visible,button:focus-visible,.op input:focus-visible+span{outline:3px solid var(--sol);outline-offset:2px}
+.din{position:relative}.din input{padding-left:42px}.din::before{content:"R$";position:absolute;left:12px;top:12px;color:var(--mute);font-weight:600}
+.ops{display:grid;gap:6px;margin-top:6px}
+.op{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;cursor:pointer;min-height:44px}
+.op input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--mata2);flex:none}
+.op:has(input:checked){border-color:var(--mata2);background:light-dark(#e7f2ec,#1b3a2d)}
+.op.off{opacity:.45;cursor:not-allowed}
+.outro{margin-top:6px}
+.cont{font-size:13px;color:var(--mute);margin-top:6px}
+.escala{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:8px}
+.escala label{display:grid;place-items:center;height:52px;border:1.5px solid var(--line);border-radius:10px;cursor:pointer;font:700 22px "Barlow Condensed"}
+.escala input{position:absolute;opacity:0;pointer-events:none}
+.escala label:has(input:checked){background:var(--mata2);border-color:var(--mata2);color:#fff}
+.escala label:has(input:focus-visible){outline:3px solid var(--sol);outline-offset:2px}
+.extremos{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--mute);margin-top:6px}
+.extremos span:last-child{text-align:right}
+.q.erro{background:light-dark(#fdf0ef,#2a1615)}
+.q .msg{color:var(--erro);font-size:14px;font-weight:600;margin-top:6px}
+.caixa{background:light-dark(#fff6ec,#2b2014);border:1px solid light-dark(#f3cf9f,#6b4a24);border-radius:12px;padding:14px 16px}
+.caixa h3{font-size:22px;color:var(--solT);margin-bottom:6px}
+.caixa p{margin:6px 0 0}
+.formula{font-variant-numeric:tabular-nums;margin:0;padding:0;list-style:none}
+.formula li{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.formula li b{white-space:nowrap}
+.formula li.tot{border:0;padding-top:8px;font-size:16px;flex-wrap:wrap}
+aside.calc .formula li.tot b{flex-basis:100%;text-align:right}
+.formula li.tot b{font:700 28px "Barlow Condensed";color:var(--solT)}
+aside.calc{position:sticky;top:12px}
+aside.calc .caixa{background:var(--card)}
+.hp{position:absolute;left:-9999px;height:0;overflow:hidden}
+</style>
+<main>
+  <form id="form" novalidate autocomplete="on">
+    <div class="hp" aria-hidden="true"><label>Não preencha<input type="text" name="_hp" tabindex="-1" autocomplete="off"></label></div>
+    <div class="grade" id="grade"><div id="passo"></div></div>
+  </form>
+
+<style>
+.nav{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+.nav .esp{flex:1}
+.btn{min-height:48px;padding:0 22px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;cursor:pointer}
+.btn.pri{background:var(--mata);border-color:var(--mata);color:#fff}
+.btn.sol{background:var(--sol);border-color:var(--sol);color:#1b1206}
+.btn[disabled]{opacity:.6;cursor:wait}
+.salvo{font-size:13px;color:var(--mute)}
+.aviso{margin-top:12px;padding:12px 14px;border-radius:10px;background:light-dark(#fdf0ef,#2a1615);color:var(--erro);font-weight:600;display:none}
+.fim{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:28px 22px;text-align:center}
+.fim svg{width:120px;height:120px}
+.fim h2{font-size:40px;margin:10px 0 8px}
+.fim .cod{display:inline-block;font:700 22px "Barlow Condensed";letter-spacing:.04em;background:var(--bg);border:1px dashed var(--line);border-radius:8px;padding:4px 12px;margin:6px 0 14px}
+.rodape{margin-top:28px;text-align:center;color:var(--mute);font-size:14px;line-height:1.5}
+</style>
+  <div class="nav" id="nav">
+    <button type="button" class="btn" id="voltar">Voltar</button>
+    <span class="salvo" id="salvo"></span>
+    <span class="esp"></span>
+    <button type="button" class="btn pri" id="avancar">Avançar</button>
+  </div>
+  <div class="aviso" id="aviso" role="alert"></div>
+  <p class="rodape">Cristo é nosso Alto Alvo. Jesus é nosso Obreiro Mestre.<br>EDC — Elevar a Dignidade da Colportagem — é nossa Prioridade Crucial.</p>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+<script src="js/config.js"></script>
+<script src="js/schema.js"></script>
+<script>
+{
+const SCHEMA = window.SCHEMA;
+const CHAVE = 'adventure-rascunho-v1';
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const brl = n => 'R$ ' + Math.round(n).toLocaleString('pt-BR');
+
+let dados = {};
+try { dados = JSON.parse(localStorage.getItem(CHAVE) || '{}') || {}; } catch (e) { dados = {}; }
+let passo = Math.min(Number(dados._passo) || 0, SCHEMA.length - 1);
+const outros = dados._outros || {};
+
+function guardar() {
+  dados._passo = passo; dados._outros = outros;
+  try { localStorage.setItem(CHAVE, JSON.stringify(dados)); $('#salvo').textContent = 'Rascunho guardado neste aparelho'; } catch (e) {}
+}
+
+const TEXTO_INFO = {
+  calculo: () => `<div class="caixa"><h3>Como a necessidade financeira será calculada</h3>
+    <ul class="formula">
+      <li><span>Custo mensal de sobrevivência × 6 meses</span></li>
+      <li><span>+ custo do semestre da faculdade</span></li>
+      <li><span>+ passagem e despesas acadêmicas</span></li>
+      <li><span>+ dívidas prioritárias</span></li>
+      <li><span>+ reserva de segurança</span></li>
+      <li><span>− outras rendas, bolsas e ajudas garantidas</span></li>
+      <li><span>= necessidade líquida a ser alcançada pela colportagem</span></li>
+    </ul><p>Posteriormente, a liderança poderá transformar essa necessidade em meta de vendas e planejamento diário.</p></div>`,
+  compromissoTexto: () => `<div class="caixa"><h3>Compromisso Adventure</h3>
+    <p>Reconheço que a Adventure oferecerá orientação, treinamento e cuidado. Compreendo também que meu desenvolvimento depende da minha sinceridade, participação, disciplina e disposição para aprender.</p>
+    <p>Comprometo-me a respeitar a equipe, cuidar das cinco áreas do meu desenvolvimento, agir com integridade e buscar ajuda quando enfrentar dificuldades.</p></div>`
+};
+
+function campoHTML(c) {
+  const id = 'f_' + c.k;
+  const req = c.req ? ' <span class="req" aria-hidden="true">*</span>' : '';
+  const conf = c.conf ? '<span class="conf">confidencial</span>' : '';
+  const ajuda = c.ajuda ? `<p class="ajuda" id="${id}_a">${esc(c.ajuda)}</p>` : '';
+  const v = dados[c.k];
+  const aria = c.ajuda ? ` aria-describedby="${id}_a"` : '';
+  if (c.t === 'info') return `<div class="q">${TEXTO_INFO[c.k] ? TEXTO_INFO[c.k]() : ''}</div>`;
+  if (['text','email','tel','date','number'].includes(c.t)) {
+    const extra = c.t === 'number' ? ` inputmode="numeric" min="${c.min||''}" max="${c.max||''}"` : c.t === 'tel' ? ' inputmode="tel" autocomplete="tel"' : c.t === 'email' ? ' autocomplete="email"' : c.k === 'nome' ? ' autocomplete="name"' : '';
+    return `<div class="q" data-k="${c.k}"><label for="${id}">${esc(c.l)}${req}${conf}</label>${ajuda}
+      <input id="${id}" name="${c.k}" type="${c.t}" value="${esc(v)}"${extra}${aria}></div>`;
+  }
+  if (c.t === 'money') return `<div class="q" data-k="${c.k}"><label for="${id}">${esc(c.l)}${req}${conf}</label>${ajuda}
+      <div class="din"><input id="${id}" name="${c.k}" type="text" inputmode="decimal" placeholder="0" value="${esc(v)}"${aria}></div></div>`;
+  if (c.t === 'textarea') return `<div class="q" data-k="${c.k}"><label for="${id}">${esc(c.l)}${req}${conf}</label>${ajuda}
+      <textarea id="${id}" name="${c.k}"${aria}>${esc(v)}</textarea></div>`;
+  if (c.t === 'confirm') return `<div class="q" data-k="${c.k}"><span class="rot">${esc(c.l)}${req}</span>
+      <div class="ops"><label class="op"><input type="checkbox" name="${c.k}" ${v === true ? 'checked' : ''}><span>${esc(c.opc)}</span></label></div></div>`;
+  if (c.t === 'scale') return `<div class="q" data-k="${c.k}" role="radiogroup" aria-label="${esc(c.l)}"><span class="rot">${esc(c.l)}${req}</span>
+      <div class="escala">${[1,2,3,4,5].map(n => `<label><input type="radio" name="${c.k}" value="${n}" ${String(v) === String(n) ? 'checked' : ''}>${n}</label>`).join('')}</div>
+      <div class="extremos"><span>1 — ${esc(c.min)}</span><span>5 — ${esc(c.max)}</span></div></div>`;
+  if (c.t === 'radio' || c.t === 'check') {
+    const tipo = c.t === 'radio' ? 'radio' : 'checkbox';
+    const sel = c.t === 'check' ? (Array.isArray(v) ? v : []) : [v];
+    const ops = c.ops.map(o => `<label class="op"><input type="${tipo}" name="${c.k}" value="${esc(o)}" ${sel.includes(o) ? 'checked' : ''}><span>${esc(o)}</span></label>`).join('');
+    const outro = c.outro ? `<label class="op"><input type="${tipo}" name="${c.k}" value="__outro" ${outros[c.k] != null && outros[c.k] !== false ? 'checked' : ''}><span>Outro</span></label>
+      <input class="outro" type="text" name="${c.k}__txt" aria-label="Outro: escreva qual" placeholder="Escreva qual" value="${esc(typeof outros[c.k] === 'string' ? outros[c.k] : '')}" ${outros[c.k] != null && outros[c.k] !== false ? '' : 'hidden'}>` : '';
+    const cont = c.max ? `<div class="cont" data-cont="${c.k}"></div>` : '';
+    return `<div class="q" data-k="${c.k}" role="${c.t === 'radio' ? 'radiogroup' : 'group'}" aria-label="${esc(c.l)}"><span class="rot">${esc(c.l)}${req}${conf}</span>${ajuda}
+      <div class="ops">${ops}${outro}</div>${cont}</div>`;
+  }
+  return '';
+}
+
+function render() {
+  const s = SCHEMA[passo];
+  const fin = s.campos.some(c => c.t === 'money');
+  $('#grade').className = 'grade' + (fin ? ' fin' : '');
+  $('#grade').innerHTML = `<section class="secao" id="passo"><header><h2>${esc(s.titulo)}</h2></header>
+      ${s.desc ? `<div class="desc">${esc(s.desc)}</div>` : ''}
+      ${s.campos.map(campoHTML).join('')}</section>
+      ${fin ? `<aside class="calc"><div class="caixa" aria-live="polite"><h3>Sua necessidade</h3><ul class="formula" id="conta"></ul></div></aside>` : ''}`;
+  $('#barra').innerHTML = SCHEMA.map((_, i) => `<i class="${i < passo ? 'ok' : i === passo ? 'agora' : ''}"></i>`).join('');
+  $('#legTitulo').textContent = s.titulo;
+  $('#legNum').textContent = `Página ${passo + 1} de ${SCHEMA.length}`;
+  $('#voltar').style.visibility = passo ? 'visible' : 'hidden';
+  $('#avancar').textContent = passo === SCHEMA.length - 1 ? 'Enviar meu registro' : 'Avançar';
+  $('#avancar').className = 'btn ' + (passo === SCHEMA.length - 1 ? 'sol' : 'pri');
+  $('#aviso').style.display = 'none';
+  s.campos.forEach(c => { if (c.t === 'check') travas(c); });
+  conta();
+}
+
+function ler(c) {
+  const f = $('#form');
+  if (c.t === 'check') {
+    const marcados = [...f.querySelectorAll(`input[name="${c.k}"]:checked`)].map(i => i.value);
+    const temOutro = marcados.includes('__outro');
+    outros[c.k] = temOutro ? (f.querySelector(`[name="${c.k}__txt"]`)?.value || '') : false;
+    return marcados.filter(x => x !== '__outro').concat(temOutro && outros[c.k].trim() ? ['Outro: ' + outros[c.k].trim()] : []);
+  }
+  if (c.t === 'radio' || c.t === 'scale') {
+    const m = f.querySelector(`input[name="${c.k}"]:checked`);
+    if (!m) { if (c.outro) outros[c.k] = false; return ''; }
+    if (m.value === '__outro') { outros[c.k] = f.querySelector(`[name="${c.k}__txt"]`)?.value || ''; return outros[c.k].trim() ? 'Outro: ' + outros[c.k].trim() : ''; }
+    if (c.outro) outros[c.k] = false;
+    return m.value;
+  }
+  if (c.t === 'confirm') return !!f.querySelector(`input[name="${c.k}"]`)?.checked;
+  return f.querySelector(`[name="${c.k}"]`)?.value ?? '';
+}
+
+function travas(c) {
+  const box = document.querySelector(`.q[data-k="${c.k}"]`); if (!box) return;
+  const ins = [...box.querySelectorAll(`input[name="${c.k}"]`)];
+  const n = ins.filter(i => i.checked).length;
+  ins.forEach(i => {
+    const off = c.max && n >= c.max && !i.checked;
+    i.disabled = !!off; i.closest('.op').classList.toggle('off', !!off);
+  });
+  const txt = box.querySelector(`[name="${c.k}__txt"]`);
+  if (txt) txt.hidden = !box.querySelector(`input[name="${c.k}"][value="__outro"]`)?.checked;
+  const ct = box.querySelector('[data-cont]');
+  if (ct) ct.textContent = `${n} de ${c.max} selecionados`;
+}
+
+const numero = v => { const s = String(v ?? '').replace(/[R$\s]/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.'); const n = Number(s); return s === '' || isNaN(n) ? 0 : n; };
+function conta() {
+  const el = $('#conta'); if (!el) return;
+  const n = k => numero(dados[k]);
+  const linhas = [
+    ['Sobrevivência × 6', n('sobrevivenciaMensal') * 6, '+'],
+    ['Faculdade', n('custoFaculdade'), '+'],
+    ['Passagem e despesas', n('outrasDespesas'), '+'],
+    ['Dívidas', n('valorDividas'), '+'],
+    ['Reserva', n('reserva'), '+'],
+    ['Outras rendas', n('valorRendas'), '−']
+  ];
+  const tot = Math.max(0, linhas.reduce((s, [, v, op]) => s + (op === '+' ? v : -v), 0));
+  el.innerHTML = linhas.map(([r, v, op]) => `<li><span>${op} ${r}</span><b>${brl(v)}</b></li>`).join('') +
+    `<li class="tot"><span>= Meta da colportagem</span><b>${brl(tot)}</b></li>`;
+}
+
+function coletar() { SCHEMA[passo].campos.forEach(c => { if (c.t !== 'info') dados[c.k] = ler(c); }); }
+
+function validar() {
+  let primeiro = null;
+  document.querySelectorAll('.q.erro').forEach(q => { q.classList.remove('erro'); q.querySelector('.msg')?.remove(); });
+  SCHEMA[passo].campos.forEach(c => {
+    if (c.t === 'info') return;
+    const v = dados[c.k];
+    let msg = '';
+    const vazio = c.t === 'check' ? !v.length : c.t === 'confirm' ? !v : String(v).trim() === '';
+    if (c.req && vazio) msg = 'Esta pergunta é obrigatória.';
+    else if (c.t === 'check' && outros[c.k] !== false && outros[c.k] != null && !String(outros[c.k]).trim()) msg = 'Escreva qual é a opção "Outro".';
+    else if (c.t === 'email' && v && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) msg = 'Digite um e-mail válido.';
+    else if (c.t === 'money' && String(v).trim() !== '' && (isNaN(numero(v)) || /[^\d.,\sR$]/.test(v))) msg = 'Digite somente números. Exemplo: 1200.';
+    else if (c.t === 'number' && v !== '' && (isNaN(Number(v)) || (c.min && Number(v) < c.min) || (c.max && Number(v) > c.max))) msg = 'Digite somente o número.';
+    else if (c.t === 'tel' && v && String(v).replace(/\D/g, '').length < 10) msg = 'Informe o número com DDD.';
+    else if (c.k === 'dataRetorno' && v && dados.dataIda && v < dados.dataIda) msg = 'A data de retorno deve ser depois da ida.';
+    if (msg) {
+      const q = document.querySelector(`.q[data-k="${c.k}"]`);
+      q.classList.add('erro'); q.insertAdjacentHTML('beforeend', `<div class="msg">${msg}</div>`);
+      primeiro = primeiro || q;
+    }
+  });
+  if (primeiro) { primeiro.scrollIntoView({ behavior: 'smooth', block: 'center' }); primeiro.querySelector('input,textarea')?.focus({ preventScroll: true }); }
+  return !primeiro;
+}
+
+$('#form').addEventListener('input', e => {
+  const k = e.target.name?.replace(/__txt$/, '');
+  const c = SCHEMA[passo].campos.find(x => x.k === k);
+  if (!c) return;
+  if (c.t === 'check' && e.target.type === 'checkbox' && e.target.checked && c.exclusiva) {
+    const box = e.target.closest('.q');
+    box.querySelectorAll(`input[name="${k}"]`).forEach(i => {
+      if (e.target.value === c.exclusiva ? i !== e.target : i.value === c.exclusiva) i.checked = false;
+    });
+  }
+  if (c.t === 'check' || c.t === 'radio') travas(c);
+  if (c.t === 'radio' && c.outro) { const t = e.target.closest('.q').querySelector(`[name="${k}__txt"]`); if (t) t.hidden = !e.target.closest('.q').querySelector('[value="__outro"]:checked'); }
+  dados[k] = ler(c); conta(); guardar();
+});
+$('#form').addEventListener('submit', e => e.preventDefault());
+
+$('#voltar').addEventListener('click', () => { coletar(); passo = Math.max(0, passo - 1); guardar(); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+$('#avancar').addEventListener('click', () => {
+  coletar(); guardar();
+  if (!validar()) return;
+  if (passo < SCHEMA.length - 1) { passo++; guardar(); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+  enviar();
+});
+
+function enviar() {
+  const b = $('#avancar'); b.disabled = true; b.textContent = 'Enviando…';
+  const reg = { _hp: $('#form').querySelector('[name=_hp]').value };
+  SCHEMA.forEach(s => s.campos.forEach(c => { if (c.t !== 'info') reg[c.k] = dados[c.k] ?? (c.t === 'check' ? [] : ''); }));
+  const falhou = err => {
+    b.disabled = false; b.textContent = 'Tentar enviar de novo';
+    const a = $('#aviso'); a.style.display = 'block';
+    a.textContent = 'Não foi possível enviar: ' + ((err && err.message) || 'verifique sua internet') + '. Suas respostas continuam guardadas neste aparelho.';
+  };
+  if (!window.sb) { falhou({ message: 'não foi possível carregar o app' }); return; }
+  delete reg._hp;
+  if ($('#form').querySelector('[name=_hp]').value) return;
+  window.sb.rpc('enviar_registro', { respostas: reg }).then(({ data: r, error }) => {
+    if (error) { falhou({ message: error.message || 'erro no envio' }); return; }
+    try { localStorage.removeItem(CHAVE); } catch (e) {}
+    $('#nav').style.display = 'none';
+    document.querySelector('.trilha').style.display = 'none';
+    const nome = String(reg.nome || '').trim().split(/\s+/)[0];
+    $('#grade').className = 'grade';
+    $('#grade').innerHTML = `<div class="fim">
+      <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56" fill="#24493d"/><path d="M14 92 L44 58 L58 74 L78 46 L106 92Z" fill="#3b7a62"/><path d="M78 46 L86 58 L80 58 L74 52Z" fill="#e6f1eb"/><circle cx="84" cy="30" r="10" fill="#ef7d1a"/><path d="M20 96 H100" stroke="#ffd9a1" stroke-width="3" stroke-linecap="round"/></svg>
+      <h2>Registro enviado${nome ? ', ' + esc(nome) : ''}!</h2>
+      <p>Obrigado pela sinceridade. A liderança vai usar suas respostas para cuidar de você durante a campanha.</p>
+      <div>Código do seu registro</div><div class="cod">${esc(r || '—')}</div>
+      <p>Guarde este código se precisar falar com a liderança sobre suas respostas.</p></div>`;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }).catch(falhou);
+}
+
+render();
+if (Object.keys(dados).length > 2) $('#salvo').textContent = 'Continuando de onde você parou';
+}
+</script>
+</body>
+</html>

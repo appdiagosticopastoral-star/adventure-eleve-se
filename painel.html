@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Adventure — Painel da liderança</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sala de comando da expedição — claro, direto, cuidadoso com o que é confidencial
+   IDEA: o quadro do líder de trilha: quem precisa de atenção primeiro
+   PICTURE: faixa de alertas no topo e barras das áreas de apoio; a lista vem ordenada por cuidado
+   COLOUR+TYPE: mesmo verde-mata e laranja do formulário; Barlow Condensed + Barlow
+   LAYOUT: números-chave, alertas e barras no primeiro ecrã; lista abaixo; ficha abre em painel lateral */
+:root{color-scheme:light dark;
+--bg:light-dark(#eef3f0,#0e1c17);--card:light-dark(#fff,#15291f);--ink:light-dark(#11241c,#e6efe9);
+--mute:light-dark(#4f6559,#a3b8ac);--line:light-dark(#d3ded7,#2a4437);--mata:#24493d;--mata2:light-dark(#2f6150,#4f9a7f);
+--sol:#ef7d1a;--solT:light-dark(#b85500,#ffab5c);--erro:light-dark(#b3261e,#ff8a80);--alerta:light-dark(#fff1e3,#33220f)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+button,select,input,textarea{font:inherit;font-size:16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--mata);color:#fff}
+.top .in{max-width:1180px;margin:0 auto;padding:18px max(4vw,16px);display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.top h1{font-size:30px;flex:1}
+.top h1 small{display:block;font:500 14px Barlow;color:#cfe3d8;margin-top:4px}
+.top a,.top button{color:#fff;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);border-radius:10px;min-height:44px;padding:0 14px;display:inline-flex;align-items:center;text-decoration:none;cursor:pointer;font-weight:600}
+.top [hidden]{display:none}
+@media(max-width:600px){.top h1{flex-basis:100%}}
+</style>
+<header class="top"><div class="in">
+  <h1>Painel da liderança<small>Adventure — Eleve-se! · Missão Santarém 2026–2027</small></h1>
+  <button id="btnCsv" type="button" hidden>Copiar tabela</button>
+  <button id="btnAtual" type="button" hidden>Atualizar</button>
+  <button id="btnSair" type="button" hidden>Sair</button>
+</div></header>
+
+<style>
+.login{max-width:420px;margin:48px auto;padding:0 16px}
+.login form{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px}
+.login h2{font-size:32px;margin-bottom:6px}
+.login p{color:var(--mute);margin:0 0 16px}
+.login label{font-weight:600;display:block;margin-bottom:4px}
+.campo{width:100%;min-height:46px;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg);color:var(--ink)}
+.btn{min-height:46px;padding:0 20px;border-radius:10px;border:1.5px solid var(--mata);background:var(--mata);color:#fff;font-weight:600;cursor:pointer}
+.btn.sec{background:var(--card);color:var(--ink);border-color:var(--line)}
+.btn[disabled]{opacity:.6;cursor:wait}
+.erro{color:var(--erro);font-weight:600;margin-top:10px;min-height:1.5em}
+:focus-visible{outline:3px solid var(--sol);outline-offset:2px}
+</style>
+<section class="login" id="telaLogin">
+  <form id="fLogin">
+    <h2>Acesso restrito</h2>
+    <p>As respostas incluem informações confidenciais. Entre com o e-mail e a senha da sua conta de líder.</p>
+    <label for="emailL">E-mail</label>
+    <input class="campo" id="emailL" type="email" autocomplete="username" required style="margin-bottom:12px">
+    <label for="senha">Senha</label>
+    <input class="campo" id="senha" type="password" autocomplete="current-password" required>
+    <div style="margin-top:14px"><button class="btn" id="btnEntrar" type="submit">Entrar</button></div>
+    <div class="erro" id="erroLogin" role="alert"></div>
+  </form>
+</section>
+
+<style>
+main{max-width:1180px;margin:0 auto;padding:20px max(4vw,16px) 60px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:760px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.kpi span{display:block;color:var(--mute);font-size:14px}
+.kpi b{display:block;font:700 clamp(30px,4vw,40px)/1.1 "Barlow Condensed";white-space:nowrap;font-variant-numeric:tabular-nums}
+.kpi.q b{color:var(--solT)}
+.duas{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:12px;margin-top:12px}
+@media(max-width:860px){.duas{grid-template-columns:minmax(0,1fr)}}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.box h2{font-size:24px;margin-bottom:10px}
+.barra{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 2.5em;gap:8px;align-items:center;font-size:14px;margin:6px 0}
+.barra .t{height:14px;background:var(--bg);border-radius:9px;overflow:hidden}
+.barra .t i{display:block;height:100%;background:var(--mata2);border-radius:9px}
+.barra b{text-align:right;font-variant-numeric:tabular-nums}
+.alertas{display:grid;gap:6px}
+.al{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 12px;border-radius:10px;background:var(--alerta);border:0;color:var(--ink);text-align:left;cursor:pointer;min-height:44px;width:100%}
+.al b{font:700 22px "Barlow Condensed";color:var(--solT)}
+.al.on{outline:2px solid var(--sol)}
+.vazio{color:var(--mute);font-size:14px}
+</style>
+<main id="telaPainel" hidden>
+  <div class="kpis" id="kpis"></div>
+  <div class="duas">
+    <div class="box"><h2>Precisam de atenção</h2><div class="alertas" id="alertas"></div></div>
+    <div class="box"><h2>Áreas em que pedem mais apoio</h2><div id="barras"></div></div>
+  </div>
+
+<style>
+.filtros{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:22px 0 10px}
+.filtros h2{font-size:28px;flex:1 1 100%}
+.filtros .campo{width:auto;flex:1 1 220px}
+.filtros select.campo{flex:0 1 200px}
+.lista{display:grid;gap:8px}
+.lin{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1.4fr) 9em 10em;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;text-align:left;color:var(--ink);width:100%}
+.lin:hover{border-color:var(--mata2)}
+.lin .n{font-weight:600}
+.lin .n small{display:block;color:var(--mute);font-weight:400;font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.chip{font-size:13px;padding:1px 8px;border-radius:99px;background:var(--alerta);color:var(--solT);font-weight:600;white-space:nowrap}
+.chip.ok{background:var(--bg);color:var(--mute)}
+.din{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.st{justify-self:end;font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px;white-space:nowrap;border:1px solid var(--line)}
+.st.Novo{background:var(--sol);color:#1b1206;border-color:var(--sol)}
+.st.Em{background:var(--mata2);color:#fff;border-color:var(--mata2)}
+@media(max-width:700px){.lin{grid-template-columns:minmax(0,1fr) auto}.lin .st{grid-column:1/-1;justify-self:start;order:3}.lin .chips{grid-column:1/-1;order:4}.filtros select.campo{flex:1 1 140px}}
+</style>
+  <div class="filtros">
+    <h2 id="tituloLista">Colportores</h2>
+    <input class="campo" id="busca" type="search" placeholder="Buscar por nome, instituição ou código" aria-label="Buscar">
+    <select class="campo" id="fStatus" aria-label="Filtrar por status"><option value="">Todos os status</option><option>Novo</option><option>Em acompanhamento</option><option>Concluído</option></select>
+    <select class="campo" id="ordem" aria-label="Ordenar"><option value="alertas">Mais alertas primeiro</option><option value="recentes">Mais recentes</option><option value="nome">Nome (A–Z)</option><option value="meta">Maior necessidade</option></select>
+  </div>
+  <div class="lista" id="lista"></div>
+</main>
+
+<style>
+.ficha{position:fixed;inset:0;background:rgba(5,15,11,.55);display:flex;justify-content:flex-end;z-index:10}
+.ficha[hidden]{display:none}
+.ficha .pn{background:var(--bg);width:min(640px,100%);height:100%;overflow-y:auto;box-shadow:-8px 0 30px rgba(0,0,0,.25)}
+.ficha .cab{position:sticky;top:0;background:var(--mata);color:#fff;padding:16px 18px;display:flex;gap:12px;align-items:flex-start;z-index:1}
+.ficha .cab h2{font-size:30px;flex:1}
+.ficha .cab h2 small{display:block;font:500 14px Barlow;color:#cfe3d8;margin-top:4px}
+.ficha .fechar{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:10px;min-width:44px;min-height:44px;cursor:pointer;font-size:20px}
+.ficha .corpo{padding:16px 18px 40px;display:grid;gap:12px}
+.acomp{display:grid;gap:8px}
+.acomp textarea{min-height:90px}
+.acomp .linha{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sec h3{font-size:20px;color:var(--mata2);margin-bottom:6px}
+.sec dl{margin:0;display:grid;gap:8px}
+.sec dt{font-size:14px;color:var(--mute)}
+.sec dd{margin:0;font-weight:500;white-space:pre-line;overflow-wrap:anywhere}
+.sec dd.conf{background:var(--alerta);border-radius:8px;padding:6px 10px}
+.contas{list-style:none;margin:0;padding:0;font-variant-numeric:tabular-nums}
+.contas li{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px dashed var(--line)}
+.contas li b{white-space:nowrap}
+.contas li.tot b{font:700 30px "Barlow Condensed";color:var(--solT)}
+.ok{color:var(--mata2);font-weight:600}
+</style>
+<div class="ficha" id="ficha" hidden role="dialog" aria-modal="true" aria-labelledby="fNome">
+  <div class="pn">
+    <div class="cab"><h2 id="fNome"></h2><button class="fechar" id="fFechar" type="button" aria-label="Fechar">×</button></div>
+    <div class="corpo" id="fCorpo"></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+<script src="js/config.js"></script>
+<script src="js/schema.js"></script>
+<script>
+{
+const SCHEMA = window.SCHEMA;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const brl = n => 'R$ ' + Math.round(Number(n) || 0).toLocaleString('pt-BR');
+const num = v => { const n = Number(String(v ?? '').replace(',', '.')); return isNaN(n) ? 0 : n; };
+const lista = v => Array.isArray(v) ? v.map(String) : String(v || '').split(';').map(x => x.trim()).filter(Boolean);
+const dataBR = s => { const m = String(s || '').match(/^(\d{4})-(\d{2})-(\d{2})(.*)$/); return m ? `${m[3]}/${m[2]}/${m[1]}${m[4]}` : String(s || ''); };
+
+let regs = [], filtroAlerta = '', aberto = null;
+const sb = window.sb;
+
+const ALERTAS = [
+  { k: 'conversa', r: 'Pediu conversa reservada', f: r => ['Sim', 'Talvez'].includes(r.conversaReservada) },
+  { k: 'emocional', r: 'Ansiedade, medo ou insegurança', f: r => ['Inseguro', 'Ansioso ou sobrecarregado', 'Com medo de não conseguir'].includes(r.sentimento) || r.resiliencia === 'Tenho bastante dificuldade' },
+  { k: 'familia', r: 'Sem apoio total da família', f: r => ['Minha família ainda tem dúvidas', 'Não tenho apoio', 'Prefiro conversar em particular'].includes(r.apoioFamilia) },
+  { k: 'saude', r: 'Saúde exige atenção', f: r => r.saude === 'Tenho uma condição que exige atenção' || String(r.condicaoSaude || '').trim() !== '' },
+  { k: 'espiritual', r: 'Comunhão baixa (1 ou 2)', f: r => num(r.comunhao) > 0 && num(r.comunhao) <= 2 },
+  { k: 'dividas', r: 'Dívidas a considerar', f: r => ['Sim', 'Não sei o valor total', 'Prefiro conversar em particular'].includes(r.temDividas) },
+  { k: 'info', r: 'Deixou informação confidencial', f: r => String(r.infoLideranca || '').trim() !== '' || String(r.comoAjudar || '').trim() !== '' }
+];
+const alertasDe = r => ALERTAS.filter(a => a.f(r));
+
+function entrou() { $('#telaLogin').hidden = true; $('#telaPainel').hidden = false; ['#btnAtual', '#btnSair', '#btnCsv'].forEach(s => $(s).hidden = false); }
+function saiu() { regs = []; $('#senha').value = ''; $('#telaPainel').hidden = true; $('#telaLogin').hidden = false; ['#btnAtual', '#btnSair', '#btnCsv'].forEach(s => $(s).hidden = true); fechar(); }
+
+$('#fLogin').addEventListener('submit', async e => {
+  e.preventDefault();
+  const b = $('#btnEntrar'); b.disabled = true; b.textContent = 'Entrando…'; $('#erroLogin').textContent = '';
+  try {
+    if (!sb) throw new Error('Não foi possível carregar o app. Verifique a internet.');
+    const { error } = await sb.auth.signInWithPassword({ email: $('#emailL').value.trim(), password: $('#senha').value });
+    if (error) throw new Error(/invalid/i.test(error.message) ? 'E-mail ou senha incorretos.' : error.message);
+    await carregar(); entrou();
+  } catch (err) { $('#erroLogin').textContent = err.message || 'Não foi possível entrar.'; if (sb) sb.auth.signOut(); }
+  b.disabled = false; b.textContent = 'Entrar';
+});
+$('#btnSair').addEventListener('click', async () => { if (sb) await sb.auth.signOut(); saiu(); });
+$('#btnAtual').addEventListener('click', async () => { const b = $('#btnAtual'); b.textContent = 'Atualizando…'; try { await carregar(); } catch (err) { alertaTopo(err.message); } b.textContent = 'Atualizar'; });
+function alertaTopo(m) { $('#lista').insertAdjacentHTML('beforebegin', `<p class="erro">${esc(m)}</p>`); }
+
+async function carregar() {
+  const { data: lider, error: e1 } = await sb.rpc('eh_lider');
+  if (e1) throw new Error('Não foi possível verificar seu acesso.');
+  if (!lider) throw new Error('Sua conta entrou, mas ainda não está na lista de líderes. Peça ao responsável pelo app para liberar seu acesso.');
+  const { data, error } = await sb.from('registros').select('id,codigo,criado_em,nome,email,respostas,necessidade,status,nota').order('criado_em', { ascending: false });
+  if (error) throw new Error('Não foi possível carregar os registros.');
+  regs = (data || []).map(r => Object.assign({}, r.respostas || {}, {
+    nome: r.nome, email: r.email, _uuid: r.id, _id: r.codigo, _status: r.status, _nota: r.nota || '', _necessidade: r.necessidade,
+    _em: new Date(r.criado_em).toLocaleString('sv-SE', { timeZone: 'America/Manaus' }).slice(0, 16)
+  }));
+  desenhar();
+}
+
+$('#btnCsv').addEventListener('click', async () => {
+  const campos = SCHEMA.flatMap(s => s.campos).filter(c => c.t !== 'info');
+  const cel = v => { const s = Array.isArray(v) ? v.join('; ') : String(v ?? ''); return /[\t\n"]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const linhas = [['Código', 'Enviado em', 'Status', 'Anotações', 'Necessidade (R$)'].concat(campos.map(c => c.l)).join('\t')]
+    .concat(regs.map(r => [r._id, r._em, r._status, r._nota, r._necessidade].concat(campos.map(c => r[c.k])).map(cel).join('\t')));
+  const b = $('#btnCsv');
+  try { await navigator.clipboard.writeText(linhas.join('\n')); b.textContent = 'Copiado! Cole numa planilha'; }
+  catch (e) { b.textContent = 'Não foi possível copiar'; }
+  setTimeout(() => { b.textContent = 'Copiar tabela'; }, 3000);
+});
+
+(async () => { if (!sb) return; const { data } = await sb.auth.getSession(); if (data && data.session) { try { await carregar(); entrou(); } catch (e) { $('#erroLogin').textContent = e.message; } } })();
+
+function desenhar() {
+  const n = regs.length;
+  const comAlerta = regs.filter(r => alertasDe(r).length).length;
+  const novos = regs.filter(r => r._status === 'Novo' || !r._status).length;
+  const metas = regs.map(r => num(r._necessidade)).filter(v => v > 0);
+  const media = metas.length ? metas.reduce((a, b) => a + b, 0) / metas.length : 0;
+  $('#kpis').innerHTML = [
+    ['Registros recebidos', n, ''], ['Ainda sem acompanhamento', novos, 'q'], ['Com algum alerta', comAlerta, 'q'], ['Necessidade média', brl(media), '']
+  ].map(([t, v, c]) => `<div class="kpi ${c}"><span>${t}</span><b>${esc(v)}</b></div>`).join('');
+
+  $('#alertas').innerHTML = ALERTAS.map(a => { const q = regs.filter(a.f).length; return `<button class="al ${filtroAlerta === a.k ? 'on' : ''}" type="button" data-al="${a.k}" aria-pressed="${filtroAlerta === a.k}"><span>${a.r}</span><b>${q}</b></button>`; }).join('');
+
+  const areas = SCHEMA.flatMap(s => s.campos).find(c => c.k === 'areasApoio').ops.filter(o => o !== 'Nenhuma neste momento');
+  const cont = areas.map(a => [a, regs.filter(r => lista(r.areasApoio).includes(a)).length]).sort((x, y) => y[1] - x[1]);
+  const mx = Math.max(1, ...cont.map(c => c[1]));
+  $('#barras').innerHTML = n ? cont.map(([a, q]) => `<div class="barra"><span>${esc(a)}</span><span class="t"><i style="width:${q / mx * 100}%"></i></span><b>${q}</b></div>`).join('') : '<p class="vazio">Quando os colportores enviarem os registros, as áreas aparecem aqui.</p>';
+  desenharLista();
+}
+
+function desenharLista() {
+  const q = $('#busca').value.trim().toLowerCase(), st = $('#fStatus').value, ord = $('#ordem').value;
+  let l = regs.filter(r => (!q || [r.nome, r.instituicao, r._id, r.email].join(' ').toLowerCase().includes(q))
+    && (!st || (r._status || 'Novo') === st)
+    && (!filtroAlerta || ALERTAS.find(a => a.k === filtroAlerta).f(r)));
+  const por = { alertas: (a, b) => alertasDe(b).length - alertasDe(a).length || String(b._em).localeCompare(String(a._em)),
+    recentes: (a, b) => String(b._em).localeCompare(String(a._em)), nome: (a, b) => String(a.nome).localeCompare(String(b.nome), 'pt-BR'),
+    meta: (a, b) => num(b._necessidade) - num(a._necessidade) };
+  l.sort(por[ord]);
+  $('#tituloLista').textContent = filtroAlerta ? `Colportores: ${ALERTAS.find(a => a.k === filtroAlerta).r.toLowerCase()} (${l.length})` : `Colportores (${l.length})`;
+  $('#lista').innerHTML = l.length ? l.map(r => {
+    const al = alertasDe(r), s = r._status || 'Novo';
+    return `<button class="lin" type="button" data-id="${esc(r._id)}">
+      <span class="n">${esc(r.nome || 'Sem nome')}<small>${esc([r.idade ? r.idade + ' anos' : '', r.instituicao].filter(Boolean).join(' · '))}</small></span>
+      <span class="chips">${al.length ? al.map(a => `<span class="chip">${esc(a.r)}</span>`).join('') : '<span class="chip ok">Sem alertas</span>'}</span>
+      <span class="din">${brl(r._necessidade)}</span>
+      <span class="st ${esc(s.split(' ')[0])}">${esc(s)}</span></button>`;
+  }).join('') : `<p class="vazio">${regs.length ? 'Nenhum registro com esses filtros.' : 'Nenhum registro recebido ainda. Envie o link do formulário aos colportores.'}</p>`;
+}
+
+$('#alertas').addEventListener('click', e => { const b = e.target.closest('[data-al]'); if (!b) return; filtroAlerta = filtroAlerta === b.dataset.al ? '' : b.dataset.al; desenhar(); });
+['#busca', '#fStatus', '#ordem'].forEach(s => $(s).addEventListener('input', desenharLista));
+$('#lista').addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (b) abrir(b.dataset.id); });
+
+function valorTxt(c, v) {
+  if (v === '' || v == null) return '<span style="color:var(--mute)">—</span>';
+  if (c.t === 'money') return brl(v);
+  if (c.t === 'date') return esc(dataBR(v));
+  if (c.t === 'scale') return esc(v + ' de 5');
+  if (c.t === 'check') return lista(v).map(esc).join('<br>');
+  return esc(v);
+}
+
+function abrir(id) {
+  const r = regs.find(x => String(x._id) === String(id)); if (!r) return;
+  aberto = r;
+  $('#fNome').innerHTML = `${esc(r.nome || 'Sem nome')}<small>Código ${esc(r._id)} · enviado em ${esc(dataBR(r._em))}</small>`;
+  const n = k => num(r[k]);
+  const al = alertasDe(r);
+  const secoes = SCHEMA.slice(1).map(s => `<section class="box sec"><h3>${esc(s.titulo)}</h3><dl>${s.campos.filter(c => c.t !== 'info').map(c =>
+    `<div><dt>${esc(c.l)}${c.conf ? ' · confidencial' : ''}</dt><dd class="${c.conf && r[c.k] ? 'conf' : ''}">${valorTxt(c, r[c.k])}</dd></div>`).join('')}</dl></section>`).join('');
+  $('#fCorpo').innerHTML = `
+    <section class="box acomp"><h3 style="font-size:20px">Acompanhamento</h3>
+      ${al.length ? `<div class="chips">${al.map(a => `<span class="chip">${esc(a.r)}</span>`).join('')}</div>` : '<span class="ok">Nenhum alerta nas respostas.</span>'}
+      <label for="fSt" style="font-weight:600">Status</label>
+      <select class="campo" id="fSt">${['Novo', 'Em acompanhamento', 'Concluído'].map(s => `<option ${((r._status || 'Novo') === s) ? 'selected' : ''}>${s}</option>`).join('')}</select>
+      <label for="fNota" style="font-weight:600">Anotações da liderança</label>
+      <textarea class="campo" id="fNota" placeholder="Ex.: conversa marcada com o pastor no sábado">${esc(r._nota)}</textarea>
+      <div class="linha"><button class="btn" id="fSalvar" type="button">Salvar acompanhamento</button><span id="fMsg" role="status"></span></div>
+    </section>
+    <section class="box"><h3 style="font-size:20px;color:var(--mata2);margin-bottom:6px">Necessidade financeira</h3>
+      <ul class="contas">
+        <li><span>Sobrevivência (${brl(n('sobrevivenciaMensal'))} × 6)</span><b>${brl(n('sobrevivenciaMensal') * 6)}</b></li>
+        <li><span>+ Faculdade no semestre</span><b>${brl(n('custoFaculdade'))}</b></li>
+        <li><span>+ Passagem e despesas acadêmicas</span><b>${brl(n('outrasDespesas'))}</b></li>
+        <li><span>+ Dívidas</span><b>${brl(n('valorDividas'))}</b></li>
+        <li><span>+ Reserva de segurança</span><b>${brl(n('reserva'))}</b></li>
+        <li><span>− Outras rendas e ajudas</span><b>${brl(n('valorRendas'))}</b></li>
+        <li class="tot"><span>= Meta da colportagem</span><b>${brl(r._necessidade)}</b></li>
+      </ul></section>
+    ${secoes}`;
+  $('#ficha').hidden = false; document.body.style.overflow = 'hidden'; $('#fFechar').focus();
+  $('#fSalvar').addEventListener('click', salvar);
+}
+
+async function salvar() {
+  const b = $('#fSalvar'), st = $('#fSt').value, nota = $('#fNota').value;
+  b.disabled = true; $('#fMsg').textContent = 'Salvando…';
+  try { const { error } = await sb.from('registros').update({ status: st, nota }).eq('id', aberto._uuid); if (error) throw new Error('Não foi possível salvar.'); aberto._status = st; aberto._nota = nota; $('#fMsg').innerHTML = '<span class="ok">Salvo.</span>'; desenhar(); }
+  catch (err) { $('#fMsg').innerHTML = `<span class="erro">${esc(err.message || 'Não foi possível salvar.')}</span>`; }
+  b.disabled = false;
+}
+
+function fechar() { $('#ficha').hidden = true; document.body.style.overflow = ''; aberto = null; }
+$('#fFechar').addEventListener('click', fechar);
+$('#ficha').addEventListener('click', e => { if (e.target.id === 'ficha') fechar(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#ficha').hidden) fechar(); });
+}
+</script>
+</body>
+</html>
