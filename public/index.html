@@ -29,6 +29,9 @@ button{font:inherit}
 <style>
 .topo{position:relative;background:var(--mata);color:#fff;overflow:hidden}
 .topo svg{position:absolute;inset:0;width:100%;height:100%}
+.canto{position:absolute;top:max(12px,env(safe-area-inset-top));right:12px;z-index:2;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border-radius:99px;border:1px solid rgba(255,255,255,.35);background:rgba(10,30,22,.35);color:#fff;font:600 14px Barlow,sans-serif;cursor:pointer;backdrop-filter:blur(4px)}
+.canto:hover{background:rgba(10,30,22,.55)}
+@media(max-width:420px){.canto span{display:none}.canto{width:44px;justify-content:center;padding:0}}
 .topo .in{position:relative;max-width:760px;margin:0 auto;padding:34px 20px 84px}
 .topo .sel{display:inline-block;font:600 13px Barlow;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);padding:3px 10px;border-radius:99px}
 .topo h1{font-size:clamp(36px,7vw,52px);margin:12px 0 6px}
@@ -51,6 +54,9 @@ button{font:inherit}
     <path d="M0 236 L90 200 L200 228 L330 180 L450 222 L560 196 L700 230 L800 214 V260 H0Z" fill="#1b372d"/>
     <path d="M0 260 V248 Q200 236 400 248 T800 244 V260Z" fill="#132a22"/>
   </svg>
+  <button class="canto" id="abrirDir" type="button" aria-haspopup="dialog" aria-controls="gaveta">
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5Zm-3 8V7a3 3 0 0 1 6 0v3H9Z" fill="currentColor"/></svg>
+    <span>Diretor de campo</span></button>
   <div class="in">
     <span class="sel">Missão Santarém 2026–2027</span>
     <h1>Adventure&nbsp;— <b>Eleve-se!</b><br>Estamos aqui para apoiar você.</h1>
@@ -87,7 +93,7 @@ main{max-width:760px;margin:0 auto;padding:18px 16px 60px}
 .q .req{color:var(--erro);white-space:nowrap}
 .q .ajuda{color:var(--mute);font-size:14px;margin:0 0 8px}
 .q .conf{display:inline-block;font-size:13px;color:var(--mata2);border:1px solid currentColor;border-radius:99px;padding:0 8px;margin-left:4px;font-weight:600;white-space:nowrap}
-input[type=text],input[type=email],input[type=tel],input[type=number],input[type=date],textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:11px 12px;min-height:46px}
+input[type=text],input[type=email],input[type=password],input[type=tel],input[type=number],input[type=date],textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:11px 12px;min-height:46px}
 textarea{min-height:96px;resize:vertical}
 input:focus-visible,textarea:focus-visible,button:focus-visible,.op input:focus-visible+span{outline:3px solid var(--sol);outline-offset:2px}
 .din{position:relative}.din input{padding-left:42px}.din::before{content:"R$";position:absolute;left:12px;top:12px;color:var(--mute);font-weight:600}
@@ -374,6 +380,86 @@ function enviar() {
 
 render();
 if (Object.keys(dados).length > 2) $('#salvo').textContent = 'Continuando de onde você parou';
+}
+</script>
+
+<style>
+.gav{position:fixed;inset:0;z-index:20;background:rgba(5,15,11,.55);display:flex;justify-content:flex-end}
+.gav[hidden]{display:none}
+.gav .pn{background:var(--card);width:min(420px,100%);height:100%;overflow-y:auto;padding:22px 20px 40px;box-shadow:-8px 0 30px rgba(0,0,0,.25);animation:entra .2s ease-out}
+@keyframes entra{from{transform:translateX(30px);opacity:0}to{transform:none;opacity:1}}
+.gav .topo2{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:6px}
+.gav h2{font-size:30px}
+.gav .x{min-width:44px;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-size:22px;cursor:pointer}
+.gav p{color:var(--mute);margin:4px 0 16px}
+.gav label{display:block;font-weight:600;margin:10px 0 4px}
+.gav .btn{width:100%;margin-top:16px}
+.gav .link{background:none;border:0;color:var(--mata2);font-weight:600;text-decoration:underline;cursor:pointer;min-height:44px;padding:0;margin-top:8px}
+.gav .msg{min-height:1.5em;margin-top:10px;font-weight:600;color:var(--erro)}
+.gav .msg.ok{color:var(--mata2)}
+</style>
+<div class="gav" id="gaveta" hidden role="dialog" aria-modal="true" aria-labelledby="gTit">
+  <div class="pn">
+    <div class="topo2"><h2 id="gTit">Área do diretor de campo</h2><button class="x" id="fecharDir" type="button" aria-label="Fechar">×</button></div>
+    <p id="gDesc">Acesso restrito à liderança. Entre para ver os registros dos colportores.</p>
+    <form id="fDir" novalidate>
+      <div id="gNomeBox" hidden><label for="gNome">Seu nome</label><input id="gNome" type="text" autocomplete="name"></div>
+      <label for="gEmail">E-mail</label><input id="gEmail" type="email" autocomplete="username">
+      <label for="gSenha">Senha</label><input id="gSenha" type="password" autocomplete="current-password">
+      <button class="btn pri" id="gEntrar" type="submit">Entrar</button>
+      <div class="msg" id="gMsg" role="alert"></div>
+      <button class="link" id="gModo" type="button">Ainda não tem conta? Criar conta de líder</button>
+    </form>
+  </div>
+</div>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let modo = 'entrar', ultimoFoco = null;
+const abrir = async () => {
+  if (window.sb) { try { const { data } = await window.sb.auth.getSession(); if (data && data.session) { location.href = 'painel.html'; return; } } catch (e) {} }
+  ultimoFoco = document.activeElement; $('#gaveta').hidden = false; document.body.style.overflow = 'hidden'; $('#gEmail').focus();
+};
+const fechar = () => { $('#gaveta').hidden = true; document.body.style.overflow = ''; if (ultimoFoco) ultimoFoco.focus(); };
+$('#abrirDir').addEventListener('click', abrir);
+$('#fecharDir').addEventListener('click', fechar);
+$('#gaveta').addEventListener('click', e => { if (e.target.id === 'gaveta') fechar(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#gaveta').hidden) fechar(); });
+if (location.hash === '#diretor') abrir();
+$('#gModo').addEventListener('click', () => {
+  modo = modo === 'entrar' ? 'criar' : 'entrar'; const c = modo === 'criar';
+  $('#gNomeBox').hidden = !c;
+  $('#gTit').textContent = c ? 'Criar conta de líder' : 'Área do diretor de campo';
+  $('#gDesc').textContent = c ? 'Sua conta só terá acesso às respostas depois que o administrador aprovar.' : 'Acesso restrito à liderança. Entre para ver os registros dos colportores.';
+  $('#gEntrar').textContent = c ? 'Criar conta' : 'Entrar';
+  $('#gSenha').autocomplete = c ? 'new-password' : 'current-password';
+  $('#gModo').textContent = c ? 'Já tenho conta. Entrar' : 'Ainda não tem conta? Criar conta de líder';
+  $('#gMsg').textContent = ''; $('#gMsg').className = 'msg';
+});
+$('#fDir').addEventListener('submit', async e => {
+  e.preventDefault();
+  const sb = window.sb, m = $('#gMsg'), b = $('#gEntrar'), rot = b.textContent;
+  m.className = 'msg'; m.textContent = '';
+  const email = $('#gEmail').value.trim(), password = $('#gSenha').value, nome = $('#gNome').value.trim();
+  if (!sb) { m.textContent = 'Não foi possível carregar. Verifique a internet.'; return; }
+  if (!email || !password) { m.textContent = 'Preencha e-mail e senha.'; return; }
+  if (modo === 'criar' && !nome) { m.textContent = 'Informe seu nome.'; return; }
+  if (modo === 'criar' && password.length < 6) { m.textContent = 'A senha precisa ter pelo menos 6 caracteres.'; return; }
+  b.disabled = true; b.textContent = 'Aguarde…';
+  try {
+    if (modo === 'criar') {
+      const { data, error } = await sb.auth.signUp({ email, password, options: { data: { nome }, emailRedirectTo: location.origin + '/painel.html' } });
+      if (error) throw new Error(/registered|exists/i.test(error.message) ? 'Este e-mail já tem conta. Use "Já tenho conta. Entrar".' : error.message);
+      if (!data.session) { m.className = 'msg ok'; m.innerHTML = 'Enviamos um e-mail de confirmação para ' + esc(email) + '. Abra o link do e-mail para continuar.'; b.disabled = false; b.textContent = rot; return; }
+      await sb.rpc('solicitar_acesso', { p_nome: nome });
+    } else {
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) throw new Error(/invalid/i.test(error.message) ? 'E-mail ou senha incorretos.' : /confirm/i.test(error.message) ? 'Confirme seu e-mail pelo link que enviamos antes de entrar.' : error.message);
+    }
+    location.href = 'painel.html';
+  } catch (err) { m.textContent = err.message || 'Não foi possível entrar.'; b.disabled = false; b.textContent = rot; }
+});
 }
 </script>
 </body>

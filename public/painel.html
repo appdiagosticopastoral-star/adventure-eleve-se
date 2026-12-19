@@ -38,6 +38,7 @@ button,select,input,textarea{font:inherit;font-size:16px}
   <h1>Painel da liderança<small>Adventure — Eleve-se! · Missão Santarém 2026–2027</small></h1>
   <button id="btnCsv" type="button" hidden>Copiar tabela</button>
   <button id="btnAtual" type="button" hidden>Atualizar</button>
+  <a href="./">Formulário</a>
   <button id="btnSair" type="button" hidden>Sair</button>
 </div></header>
 
@@ -288,7 +289,7 @@ $('#equipe').addEventListener('click', async e => {
   if (r.error) { b.disabled = false; b.textContent = 'Erro, tente de novo'; return; }
   await carregarEquipe();
 });
-$('#btnSair').addEventListener('click', async () => { if (sb) await sb.auth.signOut(); saiu(); });
+$('#btnSair').addEventListener('click', async () => { if (sb) await sb.auth.signOut(); saiu(); location.href = './'; });
 $('#btnAtual').addEventListener('click', async () => { const b = $('#btnAtual'); b.textContent = 'Atualizando…'; try { await carregar(); if (souAdmin) await carregarEquipe(); } catch (err) { alertaTopo(err.message); } b.textContent = 'Atualizar'; });
 function alertaTopo(m) { $('#lista').insertAdjacentHTML('beforebegin', `<p class="erro">${esc(m)}</p>`); }
 
