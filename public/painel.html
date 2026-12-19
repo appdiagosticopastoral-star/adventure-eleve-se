@@ -237,7 +237,7 @@ $('#fLogin').addEventListener('submit', async e => {
       if (!nome) throw new Error('Informe seu nome.');
       if (password.length < 6) throw new Error('A senha precisa ter pelo menos 6 caracteres.');
       const { data, error } = await sb.auth.signUp({ email, password, options: { data: { nome }, emailRedirectTo: location.origin + '/painel.html' } });
-      if (error) throw new Error(/registered|exists/i.test(error.message) ? 'Este e-mail já tem conta. Use "Já tenho conta. Entrar".' : error.message);
+      if (error) throw new Error(/registered|exists/i.test(error.message) ? 'Este e-mail já tem conta. Use "Já tenho conta. Entrar".' : /invalid/i.test(error.message) ? 'Não foi possível criar a conta com este e-mail. Confira se está certo ou avise o administrador do app.' : /rate|limit/i.test(error.message) ? 'Muitas tentativas agora. Espere alguns minutos e tente de novo.' : /password/i.test(error.message) ? 'A senha precisa ter pelo menos 6 caracteres.' : error.message);
       if (!data.session) { $('#erroLogin').innerHTML = `<span class="ok-msg">Enviamos um e-mail de confirmação para ${esc(email)}. Abra o link do e-mail e depois entre aqui.</span>`; b.disabled = false; b.textContent = rot; return; }
     } else {
       const { error } = await sb.auth.signInWithPassword({ email, password });
