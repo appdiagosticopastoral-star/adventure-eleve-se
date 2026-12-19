@@ -131,9 +131,17 @@ main{max-width:1180px;margin:0 auto;padding:20px max(4vw,16px) 60px}
 .cab label{display:block;font-weight:600;font-size:14px;margin-bottom:4px}
 .cab .full{grid-column:1/-1}
 .cab textarea.campo{min-height:80px}
-.prev{margin-top:12px;background:#24493d;color:#fff;border-radius:12px;padding:16px 18px}
+.prev{margin-top:12px;background:var(--mata);color:#fff;border-radius:12px;padding:16px 18px;position:relative;overflow:hidden;min-height:150px}
+.prev>*{position:relative}.prev .fundo{position:absolute;inset:0;background:var(--mata) center/cover no-repeat}.prev .fundo>svg{position:absolute;inset:0;width:100%;height:100%}
+.prev .fundo.foto::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.35),color-mix(in srgb,var(--mata) 88%,transparent))}
+.temas{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.tm{display:flex;flex-direction:column;gap:6px;padding:6px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);cursor:pointer;text-align:left;font-size:14px;font-weight:600;min-height:44px}
+.tm i{display:block;height:44px;border-radius:8px}
+.tm[aria-pressed=true]{border-color:var(--sol)}
+.img-linha{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.img-linha input[type=file]{font-size:14px;max-width:100%}
 .prev .s{display:inline-block;font-size:12px;border:1px solid rgba(255,255,255,.3);border-radius:99px;padding:1px 8px}
-.prev h3{font-size:clamp(22px,3vw,30px);margin:8px 0 4px}.prev h3 b{color:#ffc27a}
+.prev h3{font-size:clamp(22px,3vw,30px);margin:8px 0 4px}.prev h3 b{color:color-mix(in srgb,var(--sol) 55%,#fff)}
 .prev .l{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:#cfe3d8}
 </style>
   <details class="box cab" id="boxCab">
@@ -145,7 +153,11 @@ main{max-width:1180px;margin:0 auto;padding:20px max(4vw,16px) 60px}
       <div><label for="cbSub">Frase abaixo do título</label><input class="campo" id="cbSub" maxlength="120"></div>
       <div class="full"><label for="cbLinhas">Linhas de informação (uma por linha)</label><textarea class="campo" id="cbLinhas" maxlength="600" placeholder="Campanha: 06/12/2026 a 05/03/2027"></textarea></div>
     </div>
-    <div class="prev" aria-label="Prévia"><span class="s" id="pvSelo"></span><h3><span id="pvTitulo"></span> <b id="pvDestaque"></b><br><span id="pvSub"></span></h3><div class="l" id="pvLinhas"></div></div>
+    <div style="margin-top:14px"><label style="font-weight:600;font-size:14px;display:block;margin-bottom:6px">Tema (cores do formulário e desenho do fundo)</label><div class="temas" id="cbTemas"></div></div>
+    <div style="margin-top:14px"><label for="cbImg" style="font-weight:600;font-size:14px;display:block;margin-bottom:6px">Imagem de fundo do topo (opcional)</label>
+      <div class="img-linha"><input id="cbImg" type="file" accept="image/jpeg,image/png,image/webp"><button class="btn sec" id="cbTiraImg" type="button" hidden>Remover imagem</button></div>
+      <p class="vazio" style="margin:6px 0 0">JPG, PNG ou WebP, até 4 MB. Prefira fotos deitadas (horizontais). Com imagem, ela fica no lugar do desenho, com as cores do tema por cima.</p></div>
+    <div class="prev" id="prevBox" aria-label="Prévia"><div class="fundo" id="pvFundo"></div><span class="s" id="pvSelo"></span><h3><span id="pvTitulo"></span> <b id="pvDestaque"></b><br><span id="pvSub"></span></h3><div class="l" id="pvLinhas"></div></div>
     <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px"><button class="btn" id="cbSalvar" type="button">Salvar cabeçalho</button><span id="cbMsg" role="status"></span></div>
   </details>
 
@@ -210,6 +222,7 @@ main{max-width:1180px;margin:0 auto;padding:20px max(4vw,16px) 60px}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 <script src="js/config.js"></script>
 <script src="js/schema.js"></script>
+<script src="js/temas.js"></script>
 <script>
 {
 const SCHEMA = window.SCHEMA;
@@ -292,7 +305,28 @@ $('#btnVerificar').addEventListener('click', async () => { $('#erroEspera').text
 $('#btnSair2').addEventListener('click', async () => { if (sb) await sb.auth.signOut(); $('#telaEspera').hidden = true; $('#fLogin').hidden = false; $('#senha').value = ''; });
 
 const CB = ['Selo', 'Titulo', 'Destaque', 'Sub'];
+let cbTema = 'serra', cbImagem = '';
+$('#cbTemas').innerHTML = Object.entries(window.TEMAS || {}).map(([k, t]) => `<button class="tm" type="button" data-tema="${k}" aria-pressed="false"><i style="background:linear-gradient(180deg,${t.ceu[0]},${t.ceu[1]} 60%,${t.ceu[2]})"></i>${esc(t.nome)}</button>`).join('');
+$('#cbTemas').addEventListener('click', e => { const b = e.target.closest('[data-tema]'); if (!b) return; cbTema = b.dataset.tema; prevCab(); $('#cbMsg').textContent = ''; });
+$('#cbImg').addEventListener('change', async () => {
+  const f = $('#cbImg').files[0]; if (!f) return;
+  if (f.size > 4 * 1024 * 1024) { $('#cbMsg').innerHTML = '<span class="erro">A imagem passa de 4 MB. Escolha uma menor.</span>'; return; }
+  $('#cbMsg').textContent = 'Enviando imagem…';
+  const ext = (f.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg');
+  const nome = 'cabecalho-' + Date.now() + '.' + ext;
+  const { error } = await sb.storage.from('midia').upload(nome, f, { contentType: f.type, upsert: false });
+  if (error) { $('#cbMsg').innerHTML = '<span class="erro">Não foi possível enviar a imagem.</span>'; return; }
+  cbImagem = sb.storage.from('midia').getPublicUrl(nome).data.publicUrl;
+  $('#cbMsg').textContent = 'Imagem pronta. Clique em "Salvar cabeçalho" para publicar.'; prevCab();
+});
+$('#cbTiraImg').addEventListener('click', () => { cbImagem = ''; $('#cbImg').value = ''; prevCab(); $('#cbMsg').textContent = 'Imagem removida. Clique em "Salvar cabeçalho" para publicar.'; });
 function prevCab() {
+  if (window.aplicarTema) window.aplicarTema(cbTema, $('#prevBox'));
+  document.querySelectorAll('#cbTemas [data-tema]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tema === cbTema)));
+  const pf = $('#pvFundo');
+  if (cbImagem) { pf.classList.add('foto'); pf.style.backgroundImage = 'url("' + cbImagem.replace(/["\\]/g, '') + '")'; pf.innerHTML = ''; }
+  else { pf.classList.remove('foto'); pf.style.backgroundImage = ''; pf.innerHTML = window.DESENHO_TOPO || ''; }
+  $('#cbTiraImg').hidden = !cbImagem;
   CB.forEach(k => { $('#pv' + k).textContent = $('#cb' + k).value; });
   $('#pvLinhas').innerHTML = $('#cbLinhas').value.split('\n').filter(l => l.trim()).map(l => `<span>${esc(l)}</span>`).join('');
 }
@@ -301,13 +335,14 @@ async function carregarCab() {
   const v = (data && data.valor) || {};
   $('#cbSelo').value = v.selo || ''; $('#cbTitulo').value = v.titulo || ''; $('#cbDestaque').value = v.destaque || '';
   $('#cbSub').value = v.subtitulo || ''; $('#cbLinhas').value = (v.linhas || []).join('\n');
+  cbTema = v.tema && window.TEMAS && window.TEMAS[v.tema] ? v.tema : 'serra'; cbImagem = /^https:\/\//.test(v.imagem || '') ? v.imagem : '';
   prevCab();
 }
 ['#cbSelo', '#cbTitulo', '#cbDestaque', '#cbSub', '#cbLinhas'].forEach(s => $(s).addEventListener('input', () => { prevCab(); $('#cbMsg').textContent = ''; }));
 $('#cbSalvar').addEventListener('click', async () => {
   const b = $('#cbSalvar'); b.disabled = true; $('#cbMsg').textContent = 'Salvando…';
   const valor = { selo: $('#cbSelo').value.trim(), titulo: $('#cbTitulo').value.trim(), destaque: $('#cbDestaque').value.trim(),
-    subtitulo: $('#cbSub').value.trim(), linhas: $('#cbLinhas').value.split('\n').map(l => l.trim()).filter(Boolean).slice(0, 6) };
+    subtitulo: $('#cbSub').value.trim(), linhas: $('#cbLinhas').value.split('\n').map(l => l.trim()).filter(Boolean).slice(0, 6), tema: cbTema, imagem: cbImagem };
   const { error } = await sb.from('config').upsert({ chave: 'cabecalho', valor });
   $('#cbMsg').innerHTML = error ? '<span class="erro">Não foi possível salvar.</span>' : '<span class="ok">Salvo! O formulário já mostra o novo cabeçalho.</span>';
   b.disabled = false;

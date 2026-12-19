@@ -16,19 +16,21 @@
 :root{color-scheme:light dark;
 --bg:light-dark(#eef3f0,#0e1c17);--card:light-dark(#fff,#15291f);--ink:light-dark(#11241c,#e6efe9);
 --mute:light-dark(#4f6559,#a3b8ac);--line:light-dark(#d3ded7,#2a4437);--mata:#24493d;--mata2:light-dark(#2f6150,#4f9a7f);
---sol:#ef7d1a;--solT:light-dark(#b85500,#ffab5c);--erro:light-dark(#b3261e,#ff8a80)}
+--sol:#ef7d1a;--ceu1:#1d3d33;--ceu2:#3b6a55;--ceu3:#e9883a;--brilho:#ffd08a;--astro:#ffd9a1;--m1:#2c5446;--m2:#1b372d;--m3:#132a22;--estrelas:0;--solT:light-dark(#b85500,#ffab5c);--erro:light-dark(#b3261e,#ff8a80)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
 button{font:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<script src="js/temas.js"></script>
 </head>
 <body>
 
 <style>
 .topo{position:relative;background:var(--mata);color:#fff;overflow:hidden}
-.topo>svg{position:absolute;inset:0;width:100%;height:100%}
+.fundo{position:absolute;inset:0;background:var(--mata) center/cover no-repeat}.fundo>svg{position:absolute;inset:0;width:100%;height:100%}
+.fundo.foto::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.35),color-mix(in srgb,var(--mata) 88%,transparent))}
 .canto svg{position:static;width:16px;height:16px;flex:none}
 .canto{position:absolute;top:max(12px,env(safe-area-inset-top));right:12px;z-index:2;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border-radius:99px;border:1px solid rgba(255,255,255,.35);background:rgba(10,30,22,.35);color:#fff;font:600 14px Barlow,sans-serif;cursor:pointer;backdrop-filter:blur(4px)}
 .canto:hover{background:rgba(10,30,22,.55)}
@@ -42,19 +44,7 @@ button{font:inherit}
 .datas span{white-space:nowrap}
 </style>
 <header class="topo">
-  <svg viewBox="0 0 800 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-    <defs>
-      <linearGradient id="ceu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d3d33"/><stop offset=".62" stop-color="#3b6a55"/><stop offset="1" stop-color="#e9883a"/></linearGradient>
-      <radialGradient id="brilho" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffd08a" stop-opacity=".95"/><stop offset="1" stop-color="#ffb35c" stop-opacity="0"/></radialGradient>
-    </defs>
-    <rect width="800" height="260" fill="url(#ceu)"/>
-    <circle cx="610" cy="214" r="120" fill="url(#brilho)"/>
-    <circle cx="610" cy="214" r="34" fill="#ffd9a1"/>
-    <path d="M0 210 L120 150 L190 182 L300 110 L380 160 L470 120 L560 170 L640 140 L800 200 V260 H0Z" fill="#2c5446" opacity=".85"/>
-    <path d="M300 110 L330 128 L312 132 L290 122Z" fill="#e8f1ec" opacity=".5"/>
-    <path d="M0 236 L90 200 L200 228 L330 180 L450 222 L560 196 L700 230 L800 214 V260 H0Z" fill="#1b372d"/>
-    <path d="M0 260 V248 Q200 236 400 248 T800 244 V260Z" fill="#132a22"/>
-  </svg>
+  <div class="fundo" id="fundo" aria-hidden="true"></div>
   <button class="canto" id="abrirDir" type="button" aria-haspopup="dialog" aria-controls="gaveta">
     <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5Zm-3 8V7a3 3 0 0 1 6 0v3H9Z" fill="currentColor"/></svg>
     <span>Diretor de campo</span></button>
@@ -64,6 +54,7 @@ button{font:inherit}
     <div class="datas" id="cLinhas"><span>Campanha: 06/12/2026 a 05/03/2027</span><span>Curso Transformar: 09 a 13/12/2026</span></div>
   </div>
 </header>
+<script>document.getElementById("fundo").innerHTML = window.DESENHO_TOPO || "";</script>
 
 <style>
 .trilha{max-width:760px;margin:-54px auto 0;padding:0 16px;position:relative}
@@ -197,7 +188,6 @@ const TEXTO_INFO = {
     <ul>
       <li><b>Quem acessa:</b> somente a liderança autorizada da campanha, com login individual.</li>
       <li><b>O que não fazemos:</b> não vendemos, não divulgamos publicamente e não usamos seus dados para outros fins.</li>
-      <li><b>Por quanto tempo:</b> os dados ficam guardados durante a campanha e o acompanhamento depois dela. Em seguida, são excluídos.</li>
       <li><b>Seus direitos:</b> a qualquer momento, você pode pedir para ver, corrigir ou excluir seus dados, ou retirar esta autorização. Para isso, fale com a liderança da campanha e informe o código que você vai receber ao enviar.</li>
       <li><b>Perguntas opcionais:</b> as perguntas marcadas como confidenciais são opcionais. Responda apenas o que se sentir à vontade para compartilhar.</li>
     </ul></div>`,
@@ -484,6 +474,10 @@ const aplicar = c => {
   if (c.titulo != null) $('cTitulo').textContent = c.titulo;
   if (c.destaque != null) $('cDestaque').textContent = c.destaque;
   if (c.subtitulo != null) $('cSub').textContent = c.subtitulo;
+  if (window.aplicarTema) window.aplicarTema(c.tema || 'serra');
+  const f = $('fundo');
+  if (c.imagem && /^https:\/\//.test(c.imagem)) { f.classList.add('foto'); f.style.backgroundImage = 'url("' + String(c.imagem).replace(/["\\]/g, '') + '")'; f.innerHTML = ''; }
+  else { f.classList.remove('foto'); f.style.backgroundImage = ''; if (!f.firstChild) f.innerHTML = window.DESENHO_TOPO || ''; }
   if (Array.isArray(c.linhas)) {
     const box = $('cLinhas'); box.textContent = '';
     c.linhas.filter(l => String(l).trim()).forEach(l => { const sp = document.createElement('span'); sp.textContent = l; box.appendChild(sp); });
