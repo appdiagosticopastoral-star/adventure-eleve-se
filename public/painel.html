@@ -361,6 +361,7 @@ $('#lista').addEventListener('click', e => { const b = e.target.closest('[data-i
 
 function valorTxt(c, v) {
   if (v === '' || v == null) return '<span style="color:var(--mute)">—</span>';
+  if (c.t === 'confirm') return v === true || v === 'Sim' ? 'Sim' : 'Não';
   if (c.t === 'money') return brl(v);
   if (c.t === 'date') return esc(dataBR(v));
   if (c.t === 'scale') return esc(v + ' de 5');

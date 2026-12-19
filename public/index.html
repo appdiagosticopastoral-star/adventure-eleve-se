@@ -116,6 +116,8 @@ input:focus-visible,textarea:focus-visible,button:focus-visible,.op input:focus-
 .caixa{background:light-dark(#fff6ec,#2b2014);border:1px solid light-dark(#f3cf9f,#6b4a24);border-radius:12px;padding:14px 16px}
 .caixa h3{font-size:22px;color:var(--solT);margin-bottom:6px}
 .caixa p{margin:6px 0 0}
+.caixa.termo{background:var(--bg);border-color:var(--line)}.caixa.termo h3{color:var(--mata2)}
+.caixa ul{margin:10px 0 0;padding-left:20px}.caixa li{margin:6px 0}
 .formula{font-variant-numeric:tabular-nums;margin:0;padding:0;list-style:none}
 .formula li{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px dashed var(--line);font-size:14px}
 .formula li b{white-space:nowrap}
@@ -189,6 +191,15 @@ const TEXTO_INFO = {
       <li><span>− outras rendas, bolsas e ajudas garantidas</span></li>
       <li><span>= necessidade líquida a ser alcançada pela colportagem</span></li>
     </ul><p>Posteriormente, a liderança poderá transformar essa necessidade em meta de vendas e planejamento diário.</p></div>`,
+  termoLgpd: () => `<div class="caixa termo"><h3>Termo de consentimento para uso de dados pessoais</h3>
+    <p>Ao enviar este diagnóstico, você autoriza a Equipe Adventure (Missão Santarém 2026–2027) a coletar e tratar os dados que informar, <b>inclusive dados pessoais sensíveis</b>, como informações sobre saúde, vida espiritual e situação financeira. Esse uso tem uma <b>única finalidade</b>: orientar, planejar e cuidar da sua participação na campanha de colportagem, conforme a Lei Geral de Proteção de Dados (Lei nº 13.709/2018).</p>
+    <ul>
+      <li><b>Quem acessa:</b> somente a liderança autorizada da campanha, com login individual.</li>
+      <li><b>O que não fazemos:</b> não vendemos, não divulgamos publicamente e não usamos seus dados para outros fins.</li>
+      <li><b>Por quanto tempo:</b> os dados ficam guardados durante a campanha e o acompanhamento depois dela. Em seguida, são excluídos.</li>
+      <li><b>Seus direitos:</b> a qualquer momento, você pode pedir para ver, corrigir ou excluir seus dados, ou retirar esta autorização. Para isso, fale com a liderança da campanha e informe o código que você vai receber ao enviar.</li>
+      <li><b>Perguntas opcionais:</b> as perguntas marcadas como confidenciais são opcionais. Responda apenas o que se sentir à vontade para compartilhar.</li>
+    </ul></div>`,
   compromissoTexto: () => `<div class="caixa"><h3>Compromisso Adventure</h3>
     <p>Reconheço que a Adventure oferecerá orientação, treinamento e cuidado. Compreendo também que meu desenvolvimento depende da minha sinceridade, participação, disciplina e disposição para aprender.</p>
     <p>Comprometo-me a respeitar a equipe, cuidar das cinco áreas do meu desenvolvimento, agir com integridade e buscar ajuda quando enfrentar dificuldades.</p></div>`
