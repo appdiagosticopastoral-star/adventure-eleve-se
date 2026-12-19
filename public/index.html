@@ -59,9 +59,9 @@ button{font:inherit}
     <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5Zm-3 8V7a3 3 0 0 1 6 0v3H9Z" fill="currentColor"/></svg>
     <span>Diretor de campo</span></button>
   <div class="in">
-    <span class="sel">Missão Santarém 2026–2027</span>
-    <h1>Adventure&nbsp;— <b>Eleve-se!</b><br>Estamos aqui para apoiar você.</h1>
-    <div class="datas"><span>Campanha: 06/12/2026 a 05/03/2027</span><span>Curso Transformar: 09 a 13/12/2026</span></div>
+    <span class="sel" id="cSelo">Missão Santarém 2026–2027</span>
+    <h1><span id="cTitulo">Adventure&nbsp;—</span> <b id="cDestaque">Eleve-se!</b><br><span id="cSub">Estamos aqui para apoiar você.</span></h1>
+    <div class="datas" id="cLinhas"><span>Campanha: 06/12/2026 a 05/03/2027</span><span>Curso Transformar: 09 a 13/12/2026</span></div>
   </div>
 </header>
 
@@ -472,6 +472,27 @@ $('#fDir').addEventListener('submit', async e => {
     location.href = 'painel.html';
   } catch (err) { m.textContent = err.message || 'Não foi possível entrar.'; b.disabled = false; b.textContent = rot; }
 });
+}
+</script>
+<script>
+{
+// Cabeçalho editável pelo diretor de campo (tabela config, chave "cabecalho")
+const aplicar = c => {
+  if (!c) return;
+  const $ = id => document.getElementById(id);
+  if (c.selo != null) { $('cSelo').textContent = c.selo; $('cSelo').hidden = !String(c.selo).trim(); }
+  if (c.titulo != null) $('cTitulo').textContent = c.titulo;
+  if (c.destaque != null) $('cDestaque').textContent = c.destaque;
+  if (c.subtitulo != null) $('cSub').textContent = c.subtitulo;
+  if (Array.isArray(c.linhas)) {
+    const box = $('cLinhas'); box.textContent = '';
+    c.linhas.filter(l => String(l).trim()).forEach(l => { const sp = document.createElement('span'); sp.textContent = l; box.appendChild(sp); });
+  }
+};
+try { aplicar(JSON.parse(localStorage.getItem('adventure-cabecalho') || 'null')); } catch (e) {}
+if (window.sb) window.sb.from('config').select('valor').eq('chave', 'cabecalho').maybeSingle().then(({ data }) => {
+  if (data && data.valor) { aplicar(data.valor); try { localStorage.setItem('adventure-cabecalho', JSON.stringify(data.valor)); } catch (e) {} }
+}).catch(() => {});
 }
 </script>
 </body>
