@@ -111,6 +111,19 @@ main{max-width:1180px;margin:0 auto;padding:20px max(4vw,16px) 60px}
     <div class="box"><h2>Áreas em que pedem mais apoio</h2><div id="barras"></div></div>
   </div>
 <style>
+.perfil{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;align-items:center}
+@media(max-width:760px){.perfil{grid-template-columns:minmax(0,1fr)}}
+.notas{display:grid;gap:6px}
+.nt{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 2.6em;gap:8px;align-items:center;font-size:14px}
+.nt .t{height:10px;background:var(--bg);border-radius:9px;overflow:hidden}.nt .t i{display:block;height:100%;border-radius:9px}
+.nt b{text-align:right;font-variant-numeric:tabular-nums}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute);margin-bottom:6px}
+.leg span{display:inline-flex;align-items:center;gap:6px}
+.como{margin-top:10px;font-size:14px;color:var(--mute)}.como summary{cursor:pointer;font-weight:600;color:var(--mata2);min-height:32px}
+.como li{margin:4px 0}
+</style>
+  <div class="box" style="margin-top:12px"><h2>Perfil médio da equipe</h2><div id="perfilEquipe"></div></div>
+<style>
 .equipe{margin-top:12px}
 .eq{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
 .eq:last-child{border-bottom:0}
@@ -216,6 +229,7 @@ main{max-width:1180px;margin:0 auto;padding:20px max(4vw,16px) 60px}
 <script src="js/config.js"></script>
 <script src="js/schema.js"></script>
 <script src="js/temas.js"></script>
+<script src="js/perfil.js"></script>
 <script>
 {
 const SCHEMA = window.SCHEMA;
@@ -328,6 +342,9 @@ $('#btnCsv').addEventListener('click', async () => {
 
 (async () => { if (!sb) return; const { data } = await sb.auth.getSession(); if (data && data.session) { try { await verificar(); } catch (e) { $('#erroLogin').textContent = e.message; } } })();
 
+const corNota = v => v < 4 ? 'var(--erro)' : v < 6.5 ? 'var(--sol)' : 'var(--mata2)';
+const barrasNotas = (n, m) => `<div class="notas">${PERFIL.AREAS.map(a => `<div class="nt"><span>${a.nome}</span><span class="t"><i style="width:${n[a.k] * 10}%;background:${corNota(n[a.k])}"></i></span><b>${String(n[a.k]).replace('.', ',')}</b></div>`).join('')}</div>`;
+const comoCalcula = () => `<details class="como"><summary>Como as notas são calculadas</summary><ul>${PERFIL.AREAS.map(a => `<li><b>${a.nome}:</b> ${a.como}</li>`).join('')}</ul><p style="margin:6px 0 0">Notas de 0 a 10. Vermelho: abaixo de 4. Laranja: de 4 a 6,5. Verde: acima de 6,5.</p></details>`;
 function desenhar() {
   const n = regs.length;
   const comAlerta = regs.filter(r => alertasDe(r).length).length;
@@ -344,6 +361,9 @@ function desenhar() {
   const cont = areas.map(a => [a, regs.filter(r => lista(r.areasApoio).includes(a)).length]).sort((x, y) => y[1] - x[1]);
   const mx = Math.max(1, ...cont.map(c => c[1]));
   $('#barras').innerHTML = n ? cont.map(([a, q]) => `<div class="barra"><span>${esc(a)}</span><span class="t"><i style="width:${q / mx * 100}%"></i></span><b>${q}</b></div>`).join('') : '<p class="vazio">Quando os colportores enviarem os registros, as áreas aparecem aqui.</p>';
+  const m = window.PERFIL ? PERFIL.media(regs) : null;
+  $('#perfilEquipe').innerHTML = m ? `<div class="perfil"><div>${PERFIL.radar([{ vals: m, cor: 'var(--mata2)', preencher: true }])}</div><div>${barrasNotas(m)}${comoCalcula()}</div></div>`
+    : '<p class="vazio">O perfil aparece quando chegarem os primeiros registros.</p>';
   desenharLista();
 }
 
@@ -398,6 +418,10 @@ function abrir(id) {
       <textarea class="campo" id="fNota" placeholder="Ex.: conversa marcada com o pastor no sábado">${esc(r._nota)}</textarea>
       <div class="linha"><button class="btn" id="fSalvar" type="button">Salvar acompanhamento</button><span id="fMsg" role="status"></span></div>
     </section>
+    ${window.PERFIL ? (() => { const nt = PERFIL.notas(r), md = PERFIL.media(regs); return `<section class="box"><h3 style="font-size:20px;color:var(--mata2);margin-bottom:6px">Perfil nas 6 áreas</h3>
+      <div class="leg"><span><svg width="18" height="10"><rect width="18" height="10" rx="2" fill="var(--sol)" fill-opacity=".5" stroke="var(--sol)"/></svg>${esc(String(r.nome || '').split(' ')[0] || 'Colportor')}</span>${regs.length > 1 ? '<span><svg width="22" height="10"><line x1="0" y1="5" x2="22" y2="5" stroke="var(--mute)" stroke-width="2" stroke-dasharray="5 4"/></svg>Média da equipe</span>' : ''}</div>
+      ${PERFIL.radar([{ vals: nt, cor: 'var(--sol)', preencher: true }].concat(regs.length > 1 ? [{ vals: md, cor: 'var(--mute)', tracejado: true }] : []))}
+      ${barrasNotas(nt)}${comoCalcula()}</section>`; })() : ''}
     <section class="box"><h3 style="font-size:20px;color:var(--mata2);margin-bottom:6px">Necessidade financeira</h3>
       <ul class="contas">
         <li><span>Sobrevivência (${brl(n('sobrevivenciaMensal'))} × 6)</span><b>${brl(n('sobrevivenciaMensal') * 6)}</b></li>
