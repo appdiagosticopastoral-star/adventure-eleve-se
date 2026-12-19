@@ -288,6 +288,8 @@ async function verificar() {
   let { data: acesso, error } = await sb.rpc('meu_acesso');
   if (error) throw new Error('Não foi possível verificar seu acesso.');
   if (acesso !== 'admin' && acesso !== 'lider') { $('#fLogin').hidden = true; $('#telaEspera').hidden = false; await sb.auth.signOut(); return; }
+  const { data: trocar } = await sb.rpc('precisa_trocar_senha');
+  if (trocar) { $('#telaLogin').hidden = true; abrirTrocaSenha(true); return; }
   souAdmin = acesso === 'admin';
   $('#fLogin').hidden = false; $('#telaEspera').hidden = true;
   await carregar(); entrou(); carregarCab().catch(() => {});
@@ -458,9 +460,18 @@ async function salvar() {
   b.disabled = false;
 }
 
-$('#btnSenha').addEventListener('click', () => { $('#sNova').value = ''; $('#sConf').value = ''; $('#sMsg').textContent = ''; $('#dlgSenha').hidden = false; $('#sNova').focus(); });
+let senhaObrigatoria = false;
+function abrirTrocaSenha(obrig) {
+  senhaObrigatoria = !!obrig;
+  $('#sNova').value = ''; $('#sConf').value = ''; $('#sMsg').textContent = '';
+  $('#sTit').textContent = obrig ? 'Crie sua senha' : 'Trocar senha';
+  $('#sFechar').hidden = !!obrig;
+  $('#fSenha p').textContent = obrig ? 'Primeiro acesso: troque a senha provisória por uma senha só sua, com pelo menos 8 caracteres. Ninguém mais vai saber qual é.' : 'Escolha uma senha só sua, com pelo menos 8 caracteres. Ninguém mais fica sabendo dela.';
+  $('#dlgSenha').hidden = false; $('#sNova').focus();
+}
+$('#btnSenha').addEventListener('click', () => abrirTrocaSenha(false));
 $('#sFechar').addEventListener('click', () => { $('#dlgSenha').hidden = true; });
-$('#dlgSenha').addEventListener('click', e => { if (e.target.id === 'dlgSenha') $('#dlgSenha').hidden = true; });
+$('#dlgSenha').addEventListener('click', e => { if (e.target.id === 'dlgSenha' && !senhaObrigatoria) $('#dlgSenha').hidden = true; });
 $('#fSenha').addEventListener('submit', async e => {
   e.preventDefault();
   const a = $('#sNova').value, b = $('#sConf').value, m = $('#sMsg');
@@ -471,7 +482,9 @@ $('#fSenha').addEventListener('submit', async e => {
   const { error } = await sb.auth.updateUser({ password: a });
   $('#sSalvar').disabled = false;
   if (error) { m.style.color = 'var(--erro)'; m.textContent = /different|same/i.test(error.message) ? 'A nova senha precisa ser diferente da atual.' : 'Não foi possível trocar a senha. Tente de novo.'; return; }
+  await sb.rpc('senha_trocada');
   m.style.color = 'var(--mata2)'; m.textContent = 'Senha trocada! Use a nova senha no próximo acesso.';
+  if (senhaObrigatoria) { senhaObrigatoria = false; setTimeout(async () => { $('#dlgSenha').hidden = true; $('#sFechar').hidden = false; try { await verificar(); } catch (err) { $('#telaLogin').hidden = false; $('#erroLogin').textContent = err.message; } }, 900); }
 });
 function fechar() { $('#ficha').hidden = true; document.body.style.overflow = ''; aberto = null; }
 $('#fFechar').addEventListener('click', fechar);
