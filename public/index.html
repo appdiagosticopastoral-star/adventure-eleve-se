@@ -28,7 +28,8 @@ button{font:inherit}
 
 <style>
 .topo{position:relative;background:var(--mata);color:#fff;overflow:hidden}
-.topo svg{position:absolute;inset:0;width:100%;height:100%}
+.topo>svg{position:absolute;inset:0;width:100%;height:100%}
+.canto svg{position:static;width:16px;height:16px;flex:none}
 .canto{position:absolute;top:max(12px,env(safe-area-inset-top));right:12px;z-index:2;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border-radius:99px;border:1px solid rgba(255,255,255,.35);background:rgba(10,30,22,.35);color:#fff;font:600 14px Barlow,sans-serif;cursor:pointer;backdrop-filter:blur(4px)}
 .canto:hover{background:rgba(10,30,22,.55)}
 @media(max-width:420px){.canto span{display:none}.canto{width:44px;justify-content:center;padding:0}}
