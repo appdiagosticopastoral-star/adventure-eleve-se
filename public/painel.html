@@ -38,6 +38,7 @@ button,select,input,textarea{font:inherit;font-size:16px}
   <h1>Painel da liderança<small>Adventure — Eleve-se! · Missão Santarém 2026–2027</small></h1>
   <button id="btnCsv" type="button" hidden>Copiar tabela</button>
   <button id="btnAtual" type="button" hidden>Atualizar</button>
+  <button id="btnSenha" type="button" hidden>Trocar senha</button>
   <a href="./">Formulário</a>
   <button id="btnSair" type="button" hidden>Sair</button>
 </div></header>
@@ -218,6 +219,18 @@ main{max-width:1180px;margin:0 auto;padding:20px max(4vw,16px) 60px}
 .contas li.tot b{font:700 30px "Barlow Condensed";color:var(--solT)}
 .ok{color:var(--mata2);font-weight:600}
 </style>
+<div class="ficha" id="dlgSenha" hidden role="dialog" aria-modal="true" aria-labelledby="sTit">
+  <div class="pn" style="width:min(440px,100%)">
+    <div class="cab"><h2 id="sTit">Trocar senha</h2><button class="fechar" id="sFechar" type="button" aria-label="Fechar">×</button></div>
+    <form class="corpo" id="fSenha" novalidate>
+      <p style="margin:0;color:var(--mute)">Escolha uma senha só sua, com pelo menos 8 caracteres. Ninguém mais fica sabendo dela.</p>
+      <div><label for="sNova" style="font-weight:600;display:block;margin-bottom:4px">Nova senha</label><input class="campo" id="sNova" type="password" autocomplete="new-password"></div>
+      <div><label for="sConf" style="font-weight:600;display:block;margin-bottom:4px">Repita a nova senha</label><input class="campo" id="sConf" type="password" autocomplete="new-password"></div>
+      <div><button class="btn" id="sSalvar" type="submit">Salvar nova senha</button></div>
+      <div id="sMsg" role="status" style="font-weight:600"></div>
+    </form>
+  </div>
+</div>
 <div class="ficha" id="ficha" hidden role="dialog" aria-modal="true" aria-labelledby="fNome">
   <div class="pn">
     <div class="cab"><h2 id="fNome"></h2><button class="fechar" id="fFechar" type="button" aria-label="Fechar">×</button></div>
@@ -254,8 +267,8 @@ const ALERTAS = [
 ];
 const alertasDe = r => ALERTAS.filter(a => a.f(r));
 
-function entrou() { $('#telaLogin').hidden = true; $('#telaPainel').hidden = false; ['#btnAtual', '#btnSair', '#btnCsv'].forEach(s => $(s).hidden = false); }
-function saiu() { regs = []; souAdmin = false; $('#boxEquipe').hidden = true; $('#senha').value = ''; $('#telaPainel').hidden = true; $('#telaLogin').hidden = false; ['#btnAtual', '#btnSair', '#btnCsv'].forEach(s => $(s).hidden = true); fechar(); }
+function entrou() { $('#telaLogin').hidden = true; $('#telaPainel').hidden = false; ['#btnAtual', '#btnSair', '#btnCsv', '#btnSenha'].forEach(s => $(s).hidden = false); }
+function saiu() { regs = []; souAdmin = false; $('#boxEquipe').hidden = true; $('#senha').value = ''; $('#telaPainel').hidden = true; $('#telaLogin').hidden = false; ['#btnAtual', '#btnSair', '#btnCsv', '#btnSenha'].forEach(s => $(s).hidden = true); fechar(); }
 
 let souAdmin = false;
 $('#fLogin').addEventListener('submit', async e => {
@@ -445,6 +458,21 @@ async function salvar() {
   b.disabled = false;
 }
 
+$('#btnSenha').addEventListener('click', () => { $('#sNova').value = ''; $('#sConf').value = ''; $('#sMsg').textContent = ''; $('#dlgSenha').hidden = false; $('#sNova').focus(); });
+$('#sFechar').addEventListener('click', () => { $('#dlgSenha').hidden = true; });
+$('#dlgSenha').addEventListener('click', e => { if (e.target.id === 'dlgSenha') $('#dlgSenha').hidden = true; });
+$('#fSenha').addEventListener('submit', async e => {
+  e.preventDefault();
+  const a = $('#sNova').value, b = $('#sConf').value, m = $('#sMsg');
+  m.style.color = 'var(--erro)';
+  if (a.length < 8) { m.textContent = 'A senha precisa ter pelo menos 8 caracteres.'; return; }
+  if (a !== b) { m.textContent = 'As duas senhas não são iguais.'; return; }
+  $('#sSalvar').disabled = true; m.style.color = 'var(--mute)'; m.textContent = 'Salvando…';
+  const { error } = await sb.auth.updateUser({ password: a });
+  $('#sSalvar').disabled = false;
+  if (error) { m.style.color = 'var(--erro)'; m.textContent = /different|same/i.test(error.message) ? 'A nova senha precisa ser diferente da atual.' : 'Não foi possível trocar a senha. Tente de novo.'; return; }
+  m.style.color = 'var(--mata2)'; m.textContent = 'Senha trocada! Use a nova senha no próximo acesso.';
+});
 function fechar() { $('#ficha').hidden = true; document.body.style.overflow = ''; aberto = null; }
 $('#fFechar').addEventListener('click', fechar);
 $('#ficha').addEventListener('click', e => { if (e.target.id === 'ficha') fechar(); });
