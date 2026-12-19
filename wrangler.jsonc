@@ -1,0 +1,9 @@
+{
+  // Cloudflare Workers: serve as páginas estáticas da pasta public/
+  "name": "adventure-eleve-se",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./public",
+    "not_found_handling": "404-page"
+  }
+}
