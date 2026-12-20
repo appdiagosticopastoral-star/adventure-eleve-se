@@ -446,18 +446,7 @@ $('#fecharDir').addEventListener('click', fechar);
 $('#gaveta').addEventListener('click', e => { if (e.target.id === 'gaveta') fechar(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#gaveta').hidden) fechar(); });
 if (location.hash === '#diretor') abrir();
-$('#gEsqueci').addEventListener('click', async () => {
-  const sb = window.sb, m = $('#gMsg'), email = $('#gEmail').value.trim();
-  m.className = 'msg';
-  if (email && !email.includes('@')) { m.textContent = 'Líderes: peçam ao diretor de campo uma nova senha.'; return; }
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { m.textContent = 'Digite seu e-mail no campo acima e toque de novo em "Esqueci minha senha".'; $('#gEmail').focus(); return; }
-  if (!sb) { m.textContent = 'Não foi possível carregar. Verifique a internet.'; return; }
-  $('#gEsqueci').disabled = true; m.textContent = 'Enviando…';
-  const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + '/painel.html' });
-  $('#gEsqueci').disabled = false;
-  if (error && /rate|limit|seconds/i.test(error.message)) { m.textContent = 'Aguarde um minuto antes de pedir outro e-mail.'; return; }
-  m.className = 'msg ok'; m.textContent = 'Se este e-mail tiver acesso ao painel, você vai receber um link para criar uma nova senha. Confira também o spam.';
-});
+$('#gEsqueci').addEventListener('click', () => { const m = $('#gMsg'); m.className = 'msg ok'; m.textContent = 'Diretor: peça ao responsável técnico do app uma senha provisória. Líderes: peçam ao diretor de campo.'; });
 $('#fDir').addEventListener('submit', async e => {
   e.preventDefault();
   const sb = window.sb, m = $('#gMsg'), b = $('#gEntrar'), rot = b.textContent;

@@ -465,17 +465,7 @@ $('#btnCsv').addEventListener('click', async () => {
   setTimeout(() => { b.textContent = 'Copiar tabela'; }, 3000);
 });
 
-$('#btnEsqueci').addEventListener('click', async () => {
-  const email = $('#emailL').value.trim(), m = $('#erroLogin');
-  m.style.color = 'var(--erro)';
-  if (email && !email.includes('@')) { m.textContent = 'Líderes: peçam ao diretor de campo uma nova senha.'; return; }
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { m.textContent = 'Digite seu e-mail no campo acima e toque de novo em "Esqueci minha senha".'; $('#emailL').focus(); return; }
-  $('#btnEsqueci').disabled = true; m.style.color = 'var(--mute)'; m.textContent = 'Enviando…';
-  const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + '/painel.html' });
-  $('#btnEsqueci').disabled = false;
-  if (error && /rate|limit|seconds/i.test(error.message)) { m.style.color = 'var(--erro)'; m.textContent = 'Aguarde um minuto antes de pedir outro e-mail.'; return; }
-  m.style.color = 'var(--mata2)'; m.textContent = 'Se este e-mail tiver acesso ao painel, você vai receber um link para criar uma nova senha. Confira também o spam.';
-});
+$('#btnEsqueci').addEventListener('click', () => { const m = $('#erroLogin'); m.style.color = 'var(--mata2)'; m.textContent = 'Diretor: peça ao responsável técnico do app uma senha provisória. Líderes: peçam ao diretor de campo.'; });
 
 // Chegou pelo link do e-mail de recuperação: pede a nova senha antes de abrir o painel
 const recuperando = /type=recovery/.test(location.hash) || /type=recovery/.test(location.search);
