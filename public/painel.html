@@ -66,17 +66,18 @@ button,select,input,textarea{font:inherit;font-size:16px}
 <section class="login" id="telaLogin">
   <form id="fLogin">
     <h2 id="lTit">Acesso restrito</h2>
-    <p id="lDesc">Acesso exclusivo do diretor de campo. As respostas incluem informações confidenciais.</p>
+    <p id="lDesc">Acesso exclusivo da liderança da campanha. As respostas incluem informações confidenciais.</p>
     <label for="emailL">E-mail</label>
     <input class="campo" id="emailL" type="email" autocomplete="username" required style="margin-bottom:12px">
     <label for="senha">Senha</label>
     <input class="campo" id="senha" type="password" autocomplete="current-password" required minlength="6">
     <div style="margin-top:14px"><button class="btn" id="btnEntrar" type="submit">Entrar</button></div>
     <div class="erro" id="erroLogin" role="alert"></div>
+    <button class="link" id="btnEsqueci" type="button" style="background:none;border:0;color:var(--mata2);font-weight:600;text-decoration:underline;cursor:pointer;min-height:44px;padding:0">Esqueci minha senha</button>
   </form>
   <div class="espera" id="telaEspera" hidden>
     <h2>Sem acesso</h2>
-    <p>Esta conta não tem permissão para ver o painel. O acesso é exclusivo do diretor de campo.</p>
+    <p>Esta conta não tem permissão para ver o painel. O acesso é exclusivo da liderança da campanha.</p>
     <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px">
       <button class="btn sec" id="btnSair2" type="button">Sair</button>
     </div>
@@ -464,7 +465,31 @@ $('#btnCsv').addEventListener('click', async () => {
   setTimeout(() => { b.textContent = 'Copiar tabela'; }, 3000);
 });
 
-(async () => { if (!sb) return; const { data } = await sb.auth.getSession(); if (data && data.session) { try { await verificar(); } catch (e) { $('#erroLogin').textContent = e.message; } } })();
+$('#btnEsqueci').addEventListener('click', async () => {
+  const email = $('#emailL').value.trim(), m = $('#erroLogin');
+  m.style.color = 'var(--erro)';
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { m.textContent = 'Digite seu e-mail no campo acima e toque de novo em "Esqueci minha senha".'; $('#emailL').focus(); return; }
+  $('#btnEsqueci').disabled = true; m.style.color = 'var(--mute)'; m.textContent = 'Enviando…';
+  const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + '/painel.html' });
+  $('#btnEsqueci').disabled = false;
+  if (error && /rate|limit|seconds/i.test(error.message)) { m.style.color = 'var(--erro)'; m.textContent = 'Aguarde um minuto antes de pedir outro e-mail.'; return; }
+  m.style.color = 'var(--mata2)'; m.textContent = 'Se este e-mail tiver acesso ao painel, você vai receber um link para criar uma nova senha. Confira também o spam.';
+});
+
+// Chegou pelo link do e-mail de recuperação: pede a nova senha antes de abrir o painel
+const recuperando = /type=recovery/.test(location.hash) || /type=recovery/.test(location.search);
+if (sb) sb.auth.onAuthStateChange(ev => { if (ev === 'PASSWORD_RECOVERY') { $('#telaLogin').hidden = true; abrirTrocaSenha(true); $('#sTit').textContent = 'Crie uma nova senha'; $('#fSenha p').textContent = 'Escolha uma nova senha, com pelo menos 8 caracteres. Ela substitui a senha antiga.'; } });
+(async () => {
+  if (!sb) return;
+  const { data } = await sb.auth.getSession();
+  if (recuperando) {
+    history.replaceState(null, '', location.pathname);
+    if (data && data.session) { $('#telaLogin').hidden = true; abrirTrocaSenha(true); $('#sTit').textContent = 'Crie uma nova senha'; $('#fSenha p').textContent = 'Escolha uma nova senha, com pelo menos 8 caracteres. Ela substitui a senha antiga.'; }
+    else { $('#erroLogin').textContent = 'O link de recuperação expirou ou já foi usado. Peça um novo em "Esqueci minha senha".'; }
+    return;
+  }
+  if (data && data.session) { try { await verificar(); } catch (e) { $('#erroLogin').textContent = e.message; } }
+})();
 
 const corNota = v => v < 4 ? 'var(--erro)' : v < 6.5 ? 'var(--sol)' : 'var(--mata2)';
 const barrasNotas = (n, m) => `<div class="notas">${PERFIL.AREAS.map(a => `<div class="nt"><span>${a.nome}</span><span class="t"><i style="width:${n[a.k] * 10}%;background:${corNota(n[a.k])}"></i></span><b>${String(n[a.k]).replace('.', ',')}</b></div>`).join('')}</div>`;
@@ -603,7 +628,7 @@ async function chamarEquipe(corpo) {
 }
 function mostrarCred(nome, email, senha) {
   const link = location.origin + '/';
-  const txt = `Olá, ${nome}! Seu acesso ao painel da Adventure foi criado.\n\nLink: ${link}\nToque no cadeado (Diretor de campo) no canto da tela.\nE-mail: ${email}\nSenha provisória: ${senha}\n\nNo primeiro acesso, você vai criar sua própria senha.`;
+  const txt = `Olá, ${nome}! Seu acesso ao painel da Adventure foi criado.\n\nLink: ${link}\nToque no cadeado (Liderança) no canto da tela.\nE-mail: ${email}\nSenha provisória: ${senha}\n\nNo primeiro acesso, você vai criar sua própria senha.`;
   $('#lCred').innerHTML = `<div class="cred"><b>Envie estes dados ao líder</b> (eles só aparecem agora):<pre id="lTxt"></pre><button class="btn" type="button" id="lCopiar">Copiar mensagem</button></div>`;
   $('#lTxt').textContent = txt;
   $('#lCopiar').addEventListener('click', async () => { try { await navigator.clipboard.writeText(txt); $('#lCopiar').textContent = 'Copiado!'; } catch (e) { $('#lCopiar').textContent = 'Selecione e copie o texto acima'; } });

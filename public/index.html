@@ -51,7 +51,7 @@ button{font:inherit}
   <div class="fundo" id="fundo" aria-hidden="true"></div>
   <button class="canto" id="abrirDir" type="button" aria-haspopup="dialog" aria-controls="gaveta">
     <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5Zm-3 8V7a3 3 0 0 1 6 0v3H9Z" fill="currentColor"/></svg>
-    <span>Diretor de campo</span></button>
+    <span>Liderança</span></button>
   <div class="in">
     <span class="sel" id="cSelo">Missão Santarém 2026–2027</span>
     <h1><span id="cTitulo">Adventure&nbsp;—</span> <b id="cDestaque">Eleve-se!</b><br><span id="cSub">Estamos aqui para apoiar você.</span></h1>
@@ -420,13 +420,14 @@ window.iniciarFormulario = campId => {
 </style>
 <div class="gav" id="gaveta" hidden role="dialog" aria-modal="true" aria-labelledby="gTit">
   <div class="pn">
-    <div class="topo2"><h2 id="gTit">Área do diretor de campo</h2><button class="x" id="fecharDir" type="button" aria-label="Fechar">×</button></div>
-    <p id="gDesc">Acesso exclusivo do diretor de campo.</p>
+    <div class="topo2"><h2 id="gTit">Área da liderança</h2><button class="x" id="fecharDir" type="button" aria-label="Fechar">×</button></div>
+    <p id="gDesc">Acesso exclusivo da liderança da campanha.</p>
     <form id="fDir" novalidate>
       <label for="gEmail">E-mail</label><input id="gEmail" type="email" autocomplete="username">
       <label for="gSenha">Senha</label><input id="gSenha" type="password" autocomplete="current-password">
       <button class="btn pri" id="gEntrar" type="submit">Entrar</button>
       <div class="msg" id="gMsg" role="alert"></div>
+      <button class="link" id="gEsqueci" type="button">Esqueci minha senha</button>
     </form>
   </div>
 </div>
@@ -445,6 +446,17 @@ $('#fecharDir').addEventListener('click', fechar);
 $('#gaveta').addEventListener('click', e => { if (e.target.id === 'gaveta') fechar(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#gaveta').hidden) fechar(); });
 if (location.hash === '#diretor') abrir();
+$('#gEsqueci').addEventListener('click', async () => {
+  const sb = window.sb, m = $('#gMsg'), email = $('#gEmail').value.trim();
+  m.className = 'msg';
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { m.textContent = 'Digite seu e-mail no campo acima e toque de novo em "Esqueci minha senha".'; $('#gEmail').focus(); return; }
+  if (!sb) { m.textContent = 'Não foi possível carregar. Verifique a internet.'; return; }
+  $('#gEsqueci').disabled = true; m.textContent = 'Enviando…';
+  const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + '/painel.html' });
+  $('#gEsqueci').disabled = false;
+  if (error && /rate|limit|seconds/i.test(error.message)) { m.textContent = 'Aguarde um minuto antes de pedir outro e-mail.'; return; }
+  m.className = 'msg ok'; m.textContent = 'Se este e-mail tiver acesso ao painel, você vai receber um link para criar uma nova senha. Confira também o spam.';
+});
 $('#fDir').addEventListener('submit', async e => {
   e.preventDefault();
   const sb = window.sb, m = $('#gMsg'), b = $('#gEntrar'), rot = b.textContent;
