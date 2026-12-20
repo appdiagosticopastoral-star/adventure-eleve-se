@@ -1,6 +1,6 @@
-# Adventure — Eleve-se! · Diagnóstico da Missão Santarém 2026–2027
+# Diagnóstico do Colportor
 
-App de diagnóstico da Equipe Adventure.
+App de diagnóstico pastoral para campanhas de colportagem.
 
 - **`public/index.html`:** formulário dos colportores. Abre direto, sem login. A pessoa responde as 9 páginas e envia. Se a internet cair, as respostas ficam guardadas no celular.
 - **`public/painel.html`:** painel da liderança (aberto pelo botão "Diretor de campo", no canto do formulário), com login por e-mail e senha. Mostra os registros, os alertas, a meta financeira de cada um e o acompanhamento (status e anotações).

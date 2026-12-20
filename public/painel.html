@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Adventure — Painel da liderança</title>
+<title>Diagnóstico do Colportor — Painel da liderança</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -36,7 +36,7 @@ button,select,input,textarea{font:inherit;font-size:16px}
 @media(max-width:600px){.top h1{flex-basis:100%}}
 </style>
 <header class="top"><div class="in">
-  <h1>Painel da liderança<small>Adventure — Eleve-se! · Missão Santarém 2026–2027</small></h1>
+  <h1>Painel da liderança<small>Diagnóstico do Colportor</small></h1>
   <button id="btnCsv" type="button" hidden>Copiar tabela</button>
   <button id="btnAtual" type="button" hidden>Atualizar</button>
   <button id="btnSenha" type="button" hidden>Trocar senha</button>
@@ -130,7 +130,7 @@ main{max-width:1180px;margin:0 auto;padding:20px max(4vw,16px) 60px}
     <div id="campMsg" role="status" style="font-weight:600"></div>
     <form class="nova-camp" id="fCamp" novalidate hidden>
       <div class="aviso-camp" style="grid-column:1/-1"><b>Nenhuma campanha aberta.</b> O formulário dos colportores está fechado. Abra uma campanha para ele voltar a receber respostas.</div>
-      <div><label for="ncNome">Nome da campanha</label><input class="campo" id="ncNome" maxlength="120" placeholder="Ex.: Missão Santarém 2027–2028"></div>
+      <div><label for="ncNome">Nome da campanha</label><input class="campo" id="ncNome" maxlength="120" placeholder="Ex.: Campanha de férias 2027–2028"></div>
       <div><label for="ncIni">Início</label><input class="campo" id="ncIni" type="date"></div>
       <div><label for="ncFim">Término</label><input class="campo" id="ncFim" type="date"></div>
       <button class="btn" id="ncAbrir" type="submit">Abrir campanha</button>
@@ -603,7 +603,7 @@ async function chamarEquipe(corpo) {
 }
 function mostrarCred(usuario, senha) {
   const link = location.origin + '/';
-  const txt = `Olá! Seu acesso ao painel da Adventure foi criado.\n\nLink: ${link}\nToque no cadeado (Liderança) no canto da tela.\nUsuário: ${usuario}\nSenha inicial: ${senha}\n\nNo primeiro acesso, você vai criar sua própria senha.`;
+  const txt = `Olá! Seu acesso ao painel do Diagnóstico do Colportor foi criado.\n\nLink: ${link}\nToque no cadeado (Liderança) no canto da tela.\nUsuário: ${usuario}\nSenha inicial: ${senha}\n\nNo primeiro acesso, você vai criar sua própria senha.`;
   $('#lCred').innerHTML = `<div class="cred"><b>Envie estes dados ao líder</b> (eles só aparecem agora):<pre id="lTxt"></pre><button class="btn" type="button" id="lCopiar">Copiar mensagem</button></div>`;
   $('#lTxt').textContent = txt;
   $('#lCopiar').addEventListener('click', async () => { try { await navigator.clipboard.writeText(txt); $('#lCopiar').textContent = 'Copiado!'; } catch (e) { $('#lCopiar').textContent = 'Selecione e copie o texto acima'; } });
