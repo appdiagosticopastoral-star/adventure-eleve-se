@@ -67,8 +67,8 @@ button,select,input,textarea{font:inherit;font-size:16px}
   <form id="fLogin">
     <h2 id="lTit">Acesso restrito</h2>
     <p id="lDesc">Acesso exclusivo da liderança da campanha. As respostas incluem informações confidenciais.</p>
-    <label for="emailL">E-mail</label>
-    <input class="campo" id="emailL" type="email" autocomplete="username" required style="margin-bottom:12px">
+    <label for="emailL">E-mail ou usuário</label>
+    <input class="campo" id="emailL" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required style="margin-bottom:12px">
     <label for="senha">Senha</label>
     <input class="campo" id="senha" type="password" autocomplete="current-password" required minlength="6">
     <div style="margin-top:14px"><button class="btn" id="btnEntrar" type="submit">Entrar</button></div>
@@ -180,11 +180,11 @@ main{max-width:1180px;margin:0 auto;padding:20px max(4vw,16px) 60px}
 .cred pre{white-space:pre-wrap;font:15px/1.6 ui-monospace,Menlo,monospace;margin:8px 0;background:var(--card);border-radius:8px;padding:10px 12px;overflow-wrap:anywhere}
 </style>
   <details class="box eqp" id="boxEquipe" hidden>
-    <summary><h2 style="display:inline">Equipe</h2> <span class="vazio">· líderes desta campanha (perdem o acesso quando ela for encerrada)</span></summary>
+    <summary><h2 style="display:inline">Equipe</h2> <span class="vazio">· líderes desta campanha, por usuário e senha (perdem o acesso quando ela for encerrada)</span></summary>
     <div id="equipe" style="margin-top:8px"></div>
     <form class="novo-lider" id="fLider" novalidate>
-      <div><label for="lNome">Nome do líder</label><input class="campo" id="lNome" maxlength="120" autocomplete="off"></div>
-      <div><label for="lEmail">E-mail do líder</label><input class="campo" id="lEmail" type="email" maxlength="200" autocomplete="off"></div>
+      <div><label for="lUser">Usuário do líder</label><input class="campo" id="lUser" maxlength="30" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="ex.: lider.joao"></div>
+      <div><label for="lSenha">Senha inicial</label><input class="campo" id="lSenha" type="text" maxlength="72" autocomplete="off" placeholder="mín. 8 caracteres, ou deixe em branco para gerar"></div>
       <button class="btn" id="lCriar" type="submit">Criar acesso</button>
     </form>
     <div id="lMsg" role="status" style="margin-top:8px;font-weight:600"></div>
@@ -333,8 +333,8 @@ $('#fLogin').addEventListener('submit', async e => {
   try {
     if (!sb) throw new Error('Não foi possível carregar o app. Verifique a internet.');
     const email = $('#emailL').value.trim(), password = $('#senha').value;
-    const { error } = await sb.auth.signInWithPassword({ email, password });
-    if (error) throw new Error(/invalid/i.test(error.message) ? 'E-mail ou senha incorretos.' : error.message);
+    const { error } = await sb.auth.signInWithPassword({ email: window.emailDeLogin(email), password });
+    if (error) throw new Error(/invalid/i.test(error.message) ? 'Usuário, e-mail ou senha incorretos.' : error.message);
     await verificar();
   } catch (err) { $('#erroLogin').textContent = err.message || 'Não foi possível entrar.'; }
   b.disabled = false; b.textContent = rot;
@@ -468,6 +468,7 @@ $('#btnCsv').addEventListener('click', async () => {
 $('#btnEsqueci').addEventListener('click', async () => {
   const email = $('#emailL').value.trim(), m = $('#erroLogin');
   m.style.color = 'var(--erro)';
+  if (email && !email.includes('@')) { m.textContent = 'Líderes: peçam ao diretor de campo uma nova senha.'; return; }
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { m.textContent = 'Digite seu e-mail no campo acima e toque de novo em "Esqueci minha senha".'; $('#emailL').focus(); return; }
   $('#btnEsqueci').disabled = true; m.style.color = 'var(--mute)'; m.textContent = 'Enviando…';
   const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + '/painel.html' });
@@ -626,9 +627,9 @@ async function chamarEquipe(corpo) {
   if (data && data.erro) throw new Error(data.erro);
   return data;
 }
-function mostrarCred(nome, email, senha) {
+function mostrarCred(usuario, senha) {
   const link = location.origin + '/';
-  const txt = `Olá, ${nome}! Seu acesso ao painel da Adventure foi criado.\n\nLink: ${link}\nToque no cadeado (Liderança) no canto da tela.\nE-mail: ${email}\nSenha provisória: ${senha}\n\nNo primeiro acesso, você vai criar sua própria senha.`;
+  const txt = `Olá! Seu acesso ao painel da Adventure foi criado.\n\nLink: ${link}\nToque no cadeado (Liderança) no canto da tela.\nUsuário: ${usuario}\nSenha inicial: ${senha}\n\nNo primeiro acesso, você vai criar sua própria senha.`;
   $('#lCred').innerHTML = `<div class="cred"><b>Envie estes dados ao líder</b> (eles só aparecem agora):<pre id="lTxt"></pre><button class="btn" type="button" id="lCopiar">Copiar mensagem</button></div>`;
   $('#lTxt').textContent = txt;
   $('#lCopiar').addEventListener('click', async () => { try { await navigator.clipboard.writeText(txt); $('#lCopiar').textContent = 'Copiado!'; } catch (e) { $('#lCopiar').textContent = 'Selecione e copie o texto acima'; } });
@@ -637,21 +638,21 @@ async function carregarEquipe() {
   const { data, error } = await sb.rpc('equipe');
   if (error) { $('#boxEquipe').hidden = true; return; }
   const lid = (data && data.lideres) || [];
-  $('#equipe').innerHTML = lid.map(l => `<div class="eq"><span class="q">${esc(l.nome || 'Sem nome')}${l.admin ? '<span class="badge">diretor</span>' : '<span class="badge" style="background:var(--line);color:var(--ink)">líder</span>'}${l.primeiro_acesso ? '<span class="badge esp">aguardando 1º acesso</span>' : ''}${l.eu ? ' (você)' : ''}<small>${esc(l.email)}</small></span>
-    ${l.eu || l.admin ? '' : `<button class="btn sec" type="button" data-ns="${esc(l.id)}" data-nome="${esc(l.nome || '')}">Nova senha provisória</button><button class="btn sec" type="button" data-rm="${esc(l.id)}">Excluir conta</button>`}</div>`).join('');
+  $('#equipe').innerHTML = lid.map(l => `<div class="eq"><span class="q">${esc(l.admin ? (l.nome || 'Diretor de campo') : (l.usuario || l.nome || 'Líder'))}${l.admin ? '<span class="badge">diretor</span>' : '<span class="badge" style="background:var(--line);color:var(--ink)">líder</span>'}${l.primeiro_acesso ? '<span class="badge esp">aguardando 1º acesso</span>' : ''}${l.eu ? ' (você)' : ''}<small>${esc(l.admin ? (l.email || '') : 'usuário: ' + (l.usuario || ''))}</small></span>
+    ${l.eu || l.admin ? '' : `<button class="btn sec" type="button" data-ns="${esc(l.id)}" data-nome="${esc(l.usuario || '')}">Nova senha provisória</button><button class="btn sec" type="button" data-rm="${esc(l.id)}">Excluir conta</button>`}</div>`).join('');
 }
 $('#fLider').addEventListener('submit', async e => {
   e.preventDefault();
-  const nome = $('#lNome').value.trim(), email = $('#lEmail').value.trim(), m = $('#lMsg');
+  const usuario = $('#lUser').value.trim().toLowerCase(), senha = $('#lSenha').value, m = $('#lMsg');
   m.style.color = 'var(--erro)'; $('#lCred').innerHTML = '';
-  if (!nome) { m.textContent = 'Informe o nome do líder.'; return; }
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { m.textContent = 'Informe um e-mail válido.'; return; }
+  if (!/^[a-z0-9][a-z0-9._-]{2,29}$/.test(usuario)) { m.textContent = 'Usuário: de 3 a 30 letras minúsculas, números, ponto, hífen ou sublinhado, sem espaços nem acentos.'; return; }
+  if (senha && senha.length < 8) { m.textContent = 'A senha inicial precisa ter pelo menos 8 caracteres (ou deixe em branco para gerar).'; return; }
   $('#lCriar').disabled = true; m.style.color = 'var(--mute)'; m.textContent = 'Criando…';
   try {
-    const r = await chamarEquipe({ acao: 'criar', nome, email });
+    const r = await chamarEquipe({ acao: 'criar', usuario, senha: senha || undefined });
     m.style.color = 'var(--mata2)'; m.textContent = 'Acesso criado!';
-    $('#lNome').value = ''; $('#lEmail').value = '';
-    mostrarCred(nome, r.email, r.senha); await carregarEquipe();
+    $('#lUser').value = ''; $('#lSenha').value = '';
+    mostrarCred(r.usuario, r.senha); await carregarEquipe();
   } catch (err) { m.style.color = 'var(--erro)'; m.textContent = err.message; }
   $('#lCriar').disabled = false;
 });
@@ -661,7 +662,7 @@ $('#equipe').addEventListener('click', async e => {
   b.disabled = true; $('#lCred').innerHTML = ''; const m = $('#lMsg');
   try {
     if (b.dataset.rm) { await chamarEquipe({ acao: 'remover', user_id: b.dataset.rm }); m.style.color = 'var(--mata2)'; m.textContent = 'Conta excluída.'; }
-    else { const r = await chamarEquipe({ acao: 'nova_senha', user_id: b.dataset.ns }); m.style.color = 'var(--mata2)'; m.textContent = 'Nova senha provisória gerada.'; mostrarCred(b.dataset.nome || 'líder', r.email, r.senha); }
+    else { const r = await chamarEquipe({ acao: 'nova_senha', user_id: b.dataset.ns }); m.style.color = 'var(--mata2)'; m.textContent = 'Nova senha provisória gerada.'; mostrarCred(r.usuario || b.dataset.nome, r.senha); }
     await carregarEquipe();
   } catch (err) { m.style.color = 'var(--erro)'; m.textContent = err.message; b.disabled = false; }
 });

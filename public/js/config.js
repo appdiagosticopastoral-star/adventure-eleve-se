@@ -8,3 +8,9 @@ window.APP_CONFIG = {
 window.sb = (window.supabase && window.APP_CONFIG)
   ? window.supabase.createClient(APP_CONFIG.SUPABASE_URL, APP_CONFIG.SUPABASE_KEY)
   : null;
+
+// Líderes entram com USUÁRIO (sem e-mail real). Internamente vira um e-mail que nunca recebe mensagens.
+window.emailDeLogin = function (v) {
+  v = String(v || '').trim();
+  return v.includes('@') ? v : v.toLowerCase() + '@lideres.adventure-eleve-se.app';
+};

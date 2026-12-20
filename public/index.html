@@ -423,7 +423,7 @@ window.iniciarFormulario = campId => {
     <div class="topo2"><h2 id="gTit">Área da liderança</h2><button class="x" id="fecharDir" type="button" aria-label="Fechar">×</button></div>
     <p id="gDesc">Acesso exclusivo da liderança da campanha.</p>
     <form id="fDir" novalidate>
-      <label for="gEmail">E-mail</label><input id="gEmail" type="email" autocomplete="username">
+      <label for="gEmail">E-mail ou usuário</label><input id="gEmail" type="text" autocomplete="username" autocapitalize="none" spellcheck="false">
       <label for="gSenha">Senha</label><input id="gSenha" type="password" autocomplete="current-password">
       <button class="btn pri" id="gEntrar" type="submit">Entrar</button>
       <div class="msg" id="gMsg" role="alert"></div>
@@ -449,6 +449,7 @@ if (location.hash === '#diretor') abrir();
 $('#gEsqueci').addEventListener('click', async () => {
   const sb = window.sb, m = $('#gMsg'), email = $('#gEmail').value.trim();
   m.className = 'msg';
+  if (email && !email.includes('@')) { m.textContent = 'Líderes: peçam ao diretor de campo uma nova senha.'; return; }
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { m.textContent = 'Digite seu e-mail no campo acima e toque de novo em "Esqueci minha senha".'; $('#gEmail').focus(); return; }
   if (!sb) { m.textContent = 'Não foi possível carregar. Verifique a internet.'; return; }
   $('#gEsqueci').disabled = true; m.textContent = 'Enviando…';
@@ -463,11 +464,11 @@ $('#fDir').addEventListener('submit', async e => {
   m.className = 'msg'; m.textContent = '';
   const email = $('#gEmail').value.trim(), password = $('#gSenha').value;
   if (!sb) { m.textContent = 'Não foi possível carregar. Verifique a internet.'; return; }
-  if (!email || !password) { m.textContent = 'Preencha e-mail e senha.'; return; }
+  if (!email || !password) { m.textContent = 'Preencha o e-mail ou usuário e a senha.'; return; }
   b.disabled = true; b.textContent = 'Aguarde…';
   try {
-    const { error } = await sb.auth.signInWithPassword({ email, password });
-    if (error) throw new Error(/invalid/i.test(error.message) ? 'E-mail ou senha incorretos.' : error.message);
+    const { error } = await sb.auth.signInWithPassword({ email: window.emailDeLogin(email), password });
+    if (error) throw new Error(/invalid/i.test(error.message) ? 'Usuário, e-mail ou senha incorretos.' : error.message);
     location.href = 'painel.html';
   } catch (err) { m.textContent = err.message || 'Não foi possível entrar.'; b.disabled = false; b.textContent = rot; }
 });
