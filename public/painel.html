@@ -148,7 +148,7 @@ main{max-width:1180px;margin:0 auto;padding:20px max(4vw,16px) 60px}
 .cred pre{white-space:pre-wrap;font:15px/1.6 ui-monospace,Menlo,monospace;margin:8px 0;background:var(--card);border-radius:8px;padding:10px 12px;overflow-wrap:anywhere}
 </style>
   <details class="box eqp" id="boxEquipe" hidden>
-    <summary><h2 style="display:inline">Equipe</h2> <span class="vazio">· criar e gerenciar o acesso dos líderes</span></summary>
+    <summary><h2 style="display:inline">Equipe</h2> <span class="vazio">· criar e excluir as contas dos líderes</span></summary>
     <div id="equipe" style="margin-top:8px"></div>
     <form class="novo-lider" id="fLider" novalidate>
       <div><label for="lNome">Nome do líder</label><input class="campo" id="lNome" maxlength="120" autocomplete="off"></div>
@@ -530,7 +530,7 @@ async function carregarEquipe() {
   if (error) { $('#boxEquipe').hidden = true; return; }
   const lid = (data && data.lideres) || [];
   $('#equipe').innerHTML = lid.map(l => `<div class="eq"><span class="q">${esc(l.nome || 'Sem nome')}${l.admin ? '<span class="badge">diretor</span>' : '<span class="badge" style="background:var(--line);color:var(--ink)">líder</span>'}${l.primeiro_acesso ? '<span class="badge esp">aguardando 1º acesso</span>' : ''}${l.eu ? ' (você)' : ''}<small>${esc(l.email)}</small></span>
-    ${l.eu || l.admin ? '' : `<button class="btn sec" type="button" data-ns="${esc(l.id)}" data-nome="${esc(l.nome || '')}">Nova senha provisória</button><button class="btn sec" type="button" data-rm="${esc(l.id)}">Remover acesso</button>`}</div>`).join('');
+    ${l.eu || l.admin ? '' : `<button class="btn sec" type="button" data-ns="${esc(l.id)}" data-nome="${esc(l.nome || '')}">Nova senha provisória</button><button class="btn sec" type="button" data-rm="${esc(l.id)}">Excluir conta</button>`}</div>`).join('');
 }
 $('#fLider').addEventListener('submit', async e => {
   e.preventDefault();
@@ -549,10 +549,10 @@ $('#fLider').addEventListener('submit', async e => {
 });
 $('#equipe').addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.conf !== '1') { b.dataset.conf = '1'; b.dataset.rot = b.textContent; b.textContent = b.dataset.rm ? 'Confirmar remoção' : 'Confirmar nova senha'; setTimeout(() => { if (b.isConnected && b.dataset.conf === '1') { b.dataset.conf = ''; b.textContent = b.dataset.rot; } }, 5000); return; }
+  if (b.dataset.conf !== '1') { b.dataset.conf = '1'; b.dataset.rot = b.textContent; b.textContent = b.dataset.rm ? 'Confirmar exclusão' : 'Confirmar nova senha'; setTimeout(() => { if (b.isConnected && b.dataset.conf === '1') { b.dataset.conf = ''; b.textContent = b.dataset.rot; } }, 5000); return; }
   b.disabled = true; $('#lCred').innerHTML = ''; const m = $('#lMsg');
   try {
-    if (b.dataset.rm) { await chamarEquipe({ acao: 'remover', user_id: b.dataset.rm }); m.style.color = 'var(--mata2)'; m.textContent = 'Acesso removido.'; }
+    if (b.dataset.rm) { await chamarEquipe({ acao: 'remover', user_id: b.dataset.rm }); m.style.color = 'var(--mata2)'; m.textContent = 'Conta excluída.'; }
     else { const r = await chamarEquipe({ acao: 'nova_senha', user_id: b.dataset.ns }); m.style.color = 'var(--mata2)'; m.textContent = 'Nova senha provisória gerada.'; mostrarCred(b.dataset.nome || 'líder', r.email, r.senha); }
     await carregarEquipe();
   } catch (err) { m.style.color = 'var(--erro)'; m.textContent = err.message; b.disabled = false; }
