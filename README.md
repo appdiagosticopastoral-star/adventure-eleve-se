@@ -1,4 +1,4 @@
-# Diagnóstico do Colportor
+# Eleve-se! Diagnóstico do Colportor
 
 App de diagnóstico pastoral para campanhas de colportagem.
 

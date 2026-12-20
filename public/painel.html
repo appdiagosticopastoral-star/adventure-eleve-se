@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Diagnóstico do Colportor — Painel da liderança</title>
+<title>Eleve-se! Diagnóstico do Colportor — Painel da liderança</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -36,7 +36,7 @@ button,select,input,textarea{font:inherit;font-size:16px}
 @media(max-width:600px){.top h1{flex-basis:100%}}
 </style>
 <header class="top"><div class="in">
-  <h1>Painel da liderança<small>Diagnóstico do Colportor</small></h1>
+  <h1>Painel da liderança<small>Eleve-se! Diagnóstico do Colportor</small></h1>
   <button id="btnCsv" type="button" hidden>Copiar tabela</button>
   <button id="btnAtual" type="button" hidden>Atualizar</button>
   <button id="btnSenha" type="button" hidden>Trocar senha</button>
@@ -603,7 +603,7 @@ async function chamarEquipe(corpo) {
 }
 function mostrarCred(usuario, senha) {
   const link = location.origin + '/';
-  const txt = `Olá! Seu acesso ao painel do Diagnóstico do Colportor foi criado.\n\nLink: ${link}\nToque no cadeado (Liderança) no canto da tela.\nUsuário: ${usuario}\nSenha inicial: ${senha}\n\nNo primeiro acesso, você vai criar sua própria senha.`;
+  const txt = `Olá! Seu acesso ao painel do Eleve-se! Diagnóstico do Colportor foi criado.\n\nLink: ${link}\nToque no cadeado (Liderança) no canto da tela.\nUsuário: ${usuario}\nSenha inicial: ${senha}\n\nNo primeiro acesso, você vai criar sua própria senha.`;
   $('#lCred').innerHTML = `<div class="cred"><b>Envie estes dados ao líder</b> (eles só aparecem agora):<pre id="lTxt"></pre><button class="btn" type="button" id="lCopiar">Copiar mensagem</button></div>`;
   $('#lTxt').textContent = txt;
   $('#lCopiar').addEventListener('click', async () => { try { await navigator.clipboard.writeText(txt); $('#lCopiar').textContent = 'Copiado!'; } catch (e) { $('#lCopiar').textContent = 'Selecione e copie o texto acima'; } });
