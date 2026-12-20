@@ -73,7 +73,6 @@ button,select,input,textarea{font:inherit;font-size:16px}
     <input class="campo" id="senha" type="password" autocomplete="current-password" required minlength="6">
     <div style="margin-top:14px"><button class="btn" id="btnEntrar" type="submit">Entrar</button></div>
     <div class="erro" id="erroLogin" role="alert"></div>
-    <button class="link" id="btnEsqueci" type="button" style="background:none;border:0;color:var(--mata2);font-weight:600;text-decoration:underline;cursor:pointer;min-height:44px;padding:0">Esqueci minha senha</button>
   </form>
   <div class="espera" id="telaEspera" hidden>
     <h2>Sem acesso</h2>
@@ -464,8 +463,6 @@ $('#btnCsv').addEventListener('click', async () => {
   catch (e) { b.textContent = 'Não foi possível copiar'; }
   setTimeout(() => { b.textContent = 'Copiar tabela'; }, 3000);
 });
-
-$('#btnEsqueci').addEventListener('click', () => { const m = $('#erroLogin'); m.style.color = 'var(--mata2)'; m.textContent = 'Diretor: peça ao responsável técnico do app uma senha provisória. Líderes: peçam ao diretor de campo.'; });
 
 // Chegou pelo link do e-mail de recuperação: pede a nova senha antes de abrir o painel
 const recuperando = /type=recovery/.test(location.hash) || /type=recovery/.test(location.search);

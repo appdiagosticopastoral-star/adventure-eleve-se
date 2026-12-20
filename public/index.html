@@ -427,7 +427,6 @@ window.iniciarFormulario = campId => {
       <label for="gSenha">Senha</label><input id="gSenha" type="password" autocomplete="current-password">
       <button class="btn pri" id="gEntrar" type="submit">Entrar</button>
       <div class="msg" id="gMsg" role="alert"></div>
-      <button class="link" id="gEsqueci" type="button">Esqueci minha senha</button>
     </form>
   </div>
 </div>
@@ -446,7 +445,6 @@ $('#fecharDir').addEventListener('click', fechar);
 $('#gaveta').addEventListener('click', e => { if (e.target.id === 'gaveta') fechar(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#gaveta').hidden) fechar(); });
 if (location.hash === '#diretor') abrir();
-$('#gEsqueci').addEventListener('click', () => { const m = $('#gMsg'); m.className = 'msg ok'; m.textContent = 'Diretor: peça ao responsável técnico do app uma senha provisória. Líderes: peçam ao diretor de campo.'; });
 $('#fDir').addEventListener('submit', async e => {
   e.preventDefault();
   const sb = window.sb, m = $('#gMsg'), b = $('#gEntrar'), rot = b.textContent;
