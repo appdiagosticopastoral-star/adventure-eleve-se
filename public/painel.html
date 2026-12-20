@@ -464,20 +464,7 @@ $('#btnCsv').addEventListener('click', async () => {
   setTimeout(() => { b.textContent = 'Copiar tabela'; }, 3000);
 });
 
-// Chegou pelo link do e-mail de recuperação: pede a nova senha antes de abrir o painel
-const recuperando = /type=recovery/.test(location.hash) || /type=recovery/.test(location.search);
-if (sb) sb.auth.onAuthStateChange(ev => { if (ev === 'PASSWORD_RECOVERY') { $('#telaLogin').hidden = true; abrirTrocaSenha(true); $('#sTit').textContent = 'Crie uma nova senha'; $('#fSenha p').textContent = 'Escolha uma nova senha, com pelo menos 8 caracteres. Ela substitui a senha antiga.'; } });
-(async () => {
-  if (!sb) return;
-  const { data } = await sb.auth.getSession();
-  if (recuperando) {
-    history.replaceState(null, '', location.pathname);
-    if (data && data.session) { $('#telaLogin').hidden = true; abrirTrocaSenha(true); $('#sTit').textContent = 'Crie uma nova senha'; $('#fSenha p').textContent = 'Escolha uma nova senha, com pelo menos 8 caracteres. Ela substitui a senha antiga.'; }
-    else { $('#erroLogin').textContent = 'O link de recuperação expirou ou já foi usado. Peça um novo em "Esqueci minha senha".'; }
-    return;
-  }
-  if (data && data.session) { try { await verificar(); } catch (e) { $('#erroLogin').textContent = e.message; } }
-})();
+(async () => { if (!sb) return; const { data } = await sb.auth.getSession(); if (data && data.session) { try { await verificar(); } catch (e) { $('#erroLogin').textContent = e.message; } } })();
 
 const corNota = v => v < 4 ? 'var(--erro)' : v < 6.5 ? 'var(--sol)' : 'var(--mata2)';
 const barrasNotas = (n, m) => `<div class="notas">${PERFIL.AREAS.map(a => `<div class="nt"><span>${a.nome}</span><span class="t"><i style="width:${n[a.k] * 10}%;background:${corNota(n[a.k])}"></i></span><b>${String(n[a.k]).replace('.', ',')}</b></div>`).join('')}</div>`;
