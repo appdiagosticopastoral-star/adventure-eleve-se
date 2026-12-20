@@ -20,6 +20,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
 button,select,input,textarea{font:inherit;font-size:16px}
+[hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -106,6 +107,36 @@ main{max-width:1180px;margin:0 auto;padding:20px max(4vw,16px) 60px}
 .vazio{color:var(--mute);font-size:14px}
 </style>
 <main id="telaPainel" hidden>
+<style>
+.camp{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;margin-bottom:12px}
+.camp .nome{flex:1 1 260px}
+.camp .nome h2{font-size:26px;margin:0}
+.camp .nome small{display:block;color:var(--mute);font-size:14px;margin-top:4px}
+.pill{display:inline-block;font:700 12px Barlow;padding:2px 10px;border-radius:99px;vertical-align:middle;margin-left:8px;white-space:nowrap}
+.pill.on{background:var(--mata2);color:#fff}.pill.off{background:var(--line);color:var(--ink)}
+.camp select.campo{width:auto;min-width:220px}
+.nova-camp{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) auto;gap:10px;align-items:end;width:100%}
+@media(max-width:760px){.nova-camp{grid-template-columns:minmax(0,1fr)}}
+.nova-camp label{display:block;font-weight:600;font-size:14px;margin-bottom:4px}
+.aviso-camp{background:var(--alerta);border-radius:12px;padding:12px 14px;width:100%}
+</style>
+  <section class="box" id="boxCamp" style="margin-bottom:12px">
+    <div class="camp">
+      <div class="nome"><h2 id="campNome">Campanha</h2><small id="campInfo"></small></div>
+      <label class="sr" for="campSel" style="position:absolute;left:-9999px">Ver campanha</label>
+      <select class="campo" id="campSel" aria-label="Ver campanha"></select>
+      <button class="btn sec" id="campEncerrar" type="button" hidden>Encerrar campanha</button>
+    </div>
+    <div id="campMsg" role="status" style="font-weight:600"></div>
+    <form class="nova-camp" id="fCamp" novalidate hidden>
+      <div class="aviso-camp" style="grid-column:1/-1"><b>Nenhuma campanha aberta.</b> O formulário dos colportores está fechado. Abra uma campanha para ele voltar a receber respostas.</div>
+      <div><label for="ncNome">Nome da campanha</label><input class="campo" id="ncNome" maxlength="120" placeholder="Ex.: Missão Santarém 2027–2028"></div>
+      <div><label for="ncIni">Início</label><input class="campo" id="ncIni" type="date"></div>
+      <div><label for="ncFim">Término</label><input class="campo" id="ncFim" type="date"></div>
+      <button class="btn" id="ncAbrir" type="submit">Abrir campanha</button>
+    </form>
+    <p class="vazio" id="campSemAdmin" hidden style="margin:8px 0 0">Nenhuma campanha aberta no momento. Só o diretor de campo pode abrir uma.</p>
+  </section>
   <div class="kpis" id="kpis"></div>
   <div class="duas">
     <div class="box"><h2>Precisam de atenção</h2><div class="alertas" id="alertas"></div></div>
@@ -148,7 +179,7 @@ main{max-width:1180px;margin:0 auto;padding:20px max(4vw,16px) 60px}
 .cred pre{white-space:pre-wrap;font:15px/1.6 ui-monospace,Menlo,monospace;margin:8px 0;background:var(--card);border-radius:8px;padding:10px 12px;overflow-wrap:anywhere}
 </style>
   <details class="box eqp" id="boxEquipe" hidden>
-    <summary><h2 style="display:inline">Equipe</h2> <span class="vazio">· criar e excluir as contas dos líderes</span></summary>
+    <summary><h2 style="display:inline">Equipe</h2> <span class="vazio">· líderes desta campanha (perdem o acesso quando ela for encerrada)</span></summary>
     <div id="equipe" style="margin-top:8px"></div>
     <form class="novo-lider" id="fLider" novalidate>
       <div><label for="lNome">Nome do líder</label><input class="campo" id="lNome" maxlength="120" autocomplete="off"></div>
@@ -317,8 +348,8 @@ async function verificar() {
   souAdmin = acesso === 'admin';
   $('#fLogin').hidden = false; $('#telaEspera').hidden = true;
   await carregar(); entrou();
-  $('#boxCab').hidden = !souAdmin; if (souAdmin) carregarCab().catch(() => {});
-  $('#boxEquipe').hidden = !souAdmin; if (souAdmin) carregarEquipe().catch(() => {});
+  desenharCamp(); if (souAdmin) carregarCab().catch(() => {});
+  if (souAdmin) carregarEquipe().catch(() => {});
 
 }
 $('#btnSair2').textContent = 'Voltar'; $('#btnSair2').addEventListener('click', () => { $('#telaEspera').hidden = true; $('#fLogin').hidden = false; $('#senha').value = ''; });
@@ -338,8 +369,9 @@ function prevCab() {
   $('#pvLinhas').innerHTML = $('#cbLinhas').value.split('\n').filter(l => l.trim()).map(l => `<span>${esc(l)}</span>`).join('');
 }
 async function carregarCab() {
-  const { data } = await sb.from('config').select('valor').eq('chave', 'cabecalho').maybeSingle();
-  const v = (data && data.valor) || {};
+  const ab = campanhas.find(c => c.aberta);
+  if (!ab) return;
+  const v = Object.assign({}, ab.cabecalho || {}); if (!v.selo) v.selo = ab.nome;
   $('#cbSelo').value = v.selo || ''; $('#cbTitulo').value = v.titulo || ''; $('#cbDestaque').value = v.destaque || '';
   $('#cbSub').value = v.subtitulo || ''; $('#cbLinhas').value = (v.linhas || []).join('\n');
   cbTema = v.tema && window.TEMAS && window.TEMAS[v.tema] ? v.tema : 'serra'; cbImagem = '';
@@ -350,8 +382,9 @@ $('#cbSalvar').addEventListener('click', async () => {
   const b = $('#cbSalvar'); b.disabled = true; $('#cbMsg').textContent = 'Salvando…';
   const valor = { selo: $('#cbSelo').value.trim(), titulo: $('#cbTitulo').value.trim(), destaque: $('#cbDestaque').value.trim(),
     subtitulo: $('#cbSub').value.trim(), linhas: $('#cbLinhas').value.split('\n').map(l => l.trim()).filter(Boolean).slice(0, 6), tema: cbTema, imagem: '' };
-  const { error } = await sb.from('config').upsert({ chave: 'cabecalho', valor });
-  $('#cbMsg').innerHTML = error ? '<span class="erro">Não foi possível salvar.</span>' : '<span class="ok">Salvo! O formulário já mostra o novo cabeçalho.</span>';
+  const { error } = await sb.rpc('salvar_cabecalho', { p_valor: valor });
+  if (!error) { const ab = campanhas.find(c => c.aberta); if (ab) ab.cabecalho = valor; }
+  $('#cbMsg').innerHTML = error ? '<span class="erro">Não foi possível salvar.</span>' : '<span class="ok">Salvo! O formulário e a prévia do link já usam o novo cabeçalho.</span>';
   b.disabled = false;
 });
 
@@ -360,8 +393,32 @@ $('#btnSair').addEventListener('click', async () => { if (sb) await sb.auth.sign
 $('#btnAtual').addEventListener('click', async () => { const b = $('#btnAtual'); b.textContent = 'Atualizando…'; try { await carregar(); if (souAdmin) await carregarEquipe(); } catch (err) { alertaTopo(err.message); } b.textContent = 'Atualizar'; });
 function alertaTopo(m) { $('#lista').insertAdjacentHTML('beforebegin', `<p class="erro">${esc(m)}</p>`); }
 
+let campanhas = [], campSel = null;
+const fmtData = d => d ? String(d).split('-').reverse().join('/') : '';
+function desenharCamp() {
+  const aberta = campanhas.find(c => c.aberta);
+  const atual = campanhas.find(c => c.id === campSel);
+  $('#campSel').innerHTML = campanhas.map(c => `<option value="${esc(c.id)}" ${c.id === campSel ? 'selected' : ''}>${esc(c.nome)}${c.aberta ? ' (aberta)' : ' (encerrada)'}</option>`).join('');
+  $('#campSel').hidden = campanhas.length < 2;
+  if (atual) {
+    $('#campNome').innerHTML = `${esc(atual.nome)}<span class="pill ${atual.aberta ? 'on' : 'off'}">${atual.aberta ? 'Aberta' : 'Encerrada'}</span>`;
+    const per = atual.inicio ? `${fmtData(atual.inicio)}${atual.fim ? ' a ' + fmtData(atual.fim) : ''}` : '';
+    $('#campInfo').textContent = [per, atual.aberta ? 'Recebendo respostas pelo formulário.' : `Encerrada em ${new Date(atual.encerrada_em).toLocaleDateString('pt-BR')}.`].filter(Boolean).join(' · ');
+  } else { $('#campNome').textContent = 'Nenhuma campanha ainda'; $('#campInfo').textContent = ''; }
+  $('#campEncerrar').hidden = !(souAdmin && atual && atual.aberta);
+  $('#fCamp').hidden = !(souAdmin && !aberta);
+  $('#campSemAdmin').hidden = souAdmin || !!aberta;
+  $('#boxCab').hidden = !(souAdmin && aberta);
+  $('#boxEquipe').hidden = !(souAdmin && aberta);
+}
 async function carregar() {
-  const { data, error } = await sb.from('registros').select('id,codigo,criado_em,nome,email,respostas,necessidade,status,nota').order('criado_em', { ascending: false });
+  const rc = await sb.from('campanhas').select('id,nome,inicio,fim,aberta,cabecalho,criada_em,encerrada_em').order('criada_em', { ascending: false });
+  if (rc.error) throw new Error('Não foi possível carregar as campanhas.');
+  campanhas = rc.data || [];
+  if (!campanhas.some(c => c.id === campSel)) campSel = (campanhas.find(c => c.aberta) || campanhas[0] || {}).id || null;
+  desenharCamp();
+  if (!campSel) { regs = []; desenhar(); return; }
+  const { data, error } = await sb.from('registros').select('id,codigo,criado_em,nome,email,respostas,necessidade,status,nota').eq('campanha_id', campSel).order('criado_em', { ascending: false });
   if (error) throw new Error('Não foi possível carregar os registros.');
   regs = (data || []).map(r => Object.assign({}, r.respostas || {}, {
     nome: r.nome, email: r.email, _uuid: r.id, _id: r.codigo, _status: r.status, _nota: r.nota || '', _necessidade: r.necessidade,
@@ -369,6 +426,32 @@ async function carregar() {
   }));
   desenhar();
 }
+
+$('#campSel').addEventListener('change', async () => { campSel = $('#campSel').value; try { await carregar(); if (souAdmin) carregarCab(); } catch (e) { $('#campMsg').textContent = e.message; } });
+$('#fCamp').addEventListener('submit', async e => {
+  e.preventDefault();
+  const m = $('#campMsg'), nome = $('#ncNome').value.trim(), ini = $('#ncIni').value || null, fim = $('#ncFim').value || null;
+  m.style.color = 'var(--erro)';
+  if (!nome) { m.textContent = 'Informe o nome da campanha.'; return; }
+  if (ini && fim && fim < ini) { m.textContent = 'O término deve ser depois do início.'; return; }
+  $('#ncAbrir').disabled = true; m.style.color = 'var(--mute)'; m.textContent = 'Abrindo…';
+  const { data, error } = await sb.rpc('abrir_campanha', { p_nome: nome, p_inicio: ini, p_fim: fim });
+  $('#ncAbrir').disabled = false;
+  if (error) { m.style.color = 'var(--erro)'; m.textContent = error.message || 'Não foi possível abrir a campanha.'; return; }
+  m.style.color = 'var(--mata2)'; m.textContent = 'Campanha aberta! O formulário já está recebendo respostas. Crie agora os líderes desta campanha em "Equipe".';
+  $('#ncNome').value = ''; $('#ncIni').value = ''; $('#ncFim').value = '';
+  campSel = data; await carregar(); carregarCab();
+});
+$('#campEncerrar').addEventListener('click', async () => {
+  const b = $('#campEncerrar'), m = $('#campMsg');
+  if (b.dataset.conf !== '1') { b.dataset.conf = '1'; b.textContent = 'Confirmar: encerrar, fechar o formulário e excluir os líderes'; setTimeout(() => { if (b.dataset.conf === '1') { b.dataset.conf = ''; b.textContent = 'Encerrar campanha'; } }, 6000); return; }
+  b.dataset.conf = ''; b.textContent = 'Encerrar campanha'; b.disabled = true;
+  const { error } = await sb.rpc('encerrar_campanha', { p_id: campSel });
+  b.disabled = false;
+  if (error) { m.style.color = 'var(--erro)'; m.textContent = error.message || 'Não foi possível encerrar.'; return; }
+  m.style.color = 'var(--mata2)'; m.textContent = 'Campanha encerrada. O formulário está fechado e as contas dos líderes desta campanha foram excluídas.';
+  await carregar();
+});
 
 $('#btnCsv').addEventListener('click', async () => {
   const campos = SCHEMA.flatMap(s => s.campos).filter(c => c.t !== 'info');
@@ -417,7 +500,7 @@ function desenharLista() {
     recentes: (a, b) => String(b._em).localeCompare(String(a._em)), nome: (a, b) => String(a.nome).localeCompare(String(b.nome), 'pt-BR'),
     meta: (a, b) => num(b._necessidade) - num(a._necessidade) };
   l.sort(por[ord]);
-  $('#tituloLista').textContent = filtroAlerta ? `Colportores: ${ALERTAS.find(a => a.k === filtroAlerta).r.toLowerCase()} (${l.length})` : `Colportores (${l.length})`;
+  $('#tituloLista').textContent = filtroAlerta ? `Colportores: ${ALERTAS.find(a => a.k === filtroAlerta).r.toLowerCase()} (${l.length})` : `Colportores desta campanha (${l.length})`;
   $('#lista').innerHTML = l.length ? l.map(r => {
     const al = alertasDe(r), s = r._status || 'Novo';
     return `<button class="lin" type="button" data-id="${esc(r._id)}">
@@ -425,7 +508,7 @@ function desenharLista() {
       <span class="chips">${al.length ? al.map(a => `<span class="chip">${esc(a.r)}</span>`).join('') : '<span class="chip ok">Sem alertas</span>'}</span>
       <span class="din">${brl(r._necessidade)}</span>
       <span class="st ${esc(s.split(' ')[0])}">${esc(s)}</span></button>`;
-  }).join('') : `<p class="vazio">${regs.length ? 'Nenhum registro com esses filtros.' : 'Nenhum registro recebido ainda. Envie o link do formulário aos colportores.'}</p>`;
+  }).join('') : `<p class="vazio">${regs.length ? 'Nenhum registro com esses filtros.' : (campSel ? 'Nenhum registro nesta campanha ainda. Envie o link do formulário aos colportores.' : 'Abra uma campanha para começar a receber registros.')}</p>`;
 }
 
 $('#alertas').addEventListener('click', e => { const b = e.target.closest('[data-al]'); if (!b) return; filtroAlerta = filtroAlerta === b.dataset.al ? '' : b.dataset.al; desenhar(); });
