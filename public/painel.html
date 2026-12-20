@@ -292,7 +292,8 @@ async function verificar() {
   if (trocar) { $('#telaLogin').hidden = true; abrirTrocaSenha(true); return; }
   souAdmin = acesso === 'admin';
   $('#fLogin').hidden = false; $('#telaEspera').hidden = true;
-  await carregar(); entrou(); carregarCab().catch(() => {});
+  await carregar(); entrou();
+  $('#boxCab').hidden = !souAdmin; if (souAdmin) carregarCab().catch(() => {});
 
 }
 $('#btnSair2').textContent = 'Voltar'; $('#btnSair2').addEventListener('click', () => { $('#telaEspera').hidden = true; $('#fLogin').hidden = false; $('#senha').value = ''; });
