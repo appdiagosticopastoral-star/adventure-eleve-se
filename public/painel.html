@@ -133,7 +133,31 @@ main{max-width:1180px;margin:0 auto;padding:20px max(4vw,16px) 60px}
 .badge{font-size:12px;font-weight:700;padding:1px 8px;border-radius:99px;background:var(--mata2);color:#fff;margin-left:6px}
 .pend{background:var(--alerta);border-radius:12px;padding:4px 12px;margin-bottom:12px}
 </style>
-  <div id="boxEquipe" hidden></div>
+<style>
+.eqp{margin-top:12px}
+.eq{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.eq:last-child{border-bottom:0}
+.eq .q{flex:1 1 220px}.eq .q small{display:block;color:var(--mute);font-size:14px;overflow-wrap:anywhere}
+.eq .btn{min-height:40px;padding:0 14px}
+.badge{font-size:12px;font-weight:700;padding:1px 8px;border-radius:99px;background:var(--mata2);color:#fff;margin-left:6px;white-space:nowrap}
+.badge.esp{background:var(--sol);color:#1b1206}
+.novo-lider{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:10px;align-items:end;margin-top:12px}
+@media(max-width:700px){.novo-lider{grid-template-columns:minmax(0,1fr)}}
+.novo-lider label{display:block;font-weight:600;font-size:14px;margin-bottom:4px}
+.cred{margin-top:12px;background:var(--alerta);border-radius:12px;padding:14px 16px}
+.cred pre{white-space:pre-wrap;font:15px/1.6 ui-monospace,Menlo,monospace;margin:8px 0;background:var(--card);border-radius:8px;padding:10px 12px;overflow-wrap:anywhere}
+</style>
+  <details class="box eqp" id="boxEquipe" hidden>
+    <summary><h2 style="display:inline">Equipe</h2> <span class="vazio">· criar e gerenciar o acesso dos líderes</span></summary>
+    <div id="equipe" style="margin-top:8px"></div>
+    <form class="novo-lider" id="fLider" novalidate>
+      <div><label for="lNome">Nome do líder</label><input class="campo" id="lNome" maxlength="120" autocomplete="off"></div>
+      <div><label for="lEmail">E-mail do líder</label><input class="campo" id="lEmail" type="email" maxlength="200" autocomplete="off"></div>
+      <button class="btn" id="lCriar" type="submit">Criar acesso</button>
+    </form>
+    <div id="lMsg" role="status" style="margin-top:8px;font-weight:600"></div>
+    <div id="lCred"></div>
+  </details>
 <style>
 .cab{margin-top:12px}
 .cab .gr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px}
@@ -294,6 +318,7 @@ async function verificar() {
   $('#fLogin').hidden = false; $('#telaEspera').hidden = true;
   await carregar(); entrou();
   $('#boxCab').hidden = !souAdmin; if (souAdmin) carregarCab().catch(() => {});
+  $('#boxEquipe').hidden = !souAdmin; if (souAdmin) carregarEquipe().catch(() => {});
 
 }
 $('#btnSair2').textContent = 'Voltar'; $('#btnSair2').addEventListener('click', () => { $('#telaEspera').hidden = true; $('#fLogin').hidden = false; $('#senha').value = ''; });
@@ -332,7 +357,7 @@ $('#cbSalvar').addEventListener('click', async () => {
 
 
 $('#btnSair').addEventListener('click', async () => { if (sb) await sb.auth.signOut(); saiu(); location.href = './'; });
-$('#btnAtual').addEventListener('click', async () => { const b = $('#btnAtual'); b.textContent = 'Atualizando…'; try { await carregar(); } catch (err) { alertaTopo(err.message); } b.textContent = 'Atualizar'; });
+$('#btnAtual').addEventListener('click', async () => { const b = $('#btnAtual'); b.textContent = 'Atualizando…'; try { await carregar(); if (souAdmin) await carregarEquipe(); } catch (err) { alertaTopo(err.message); } b.textContent = 'Atualizar'; });
 function alertaTopo(m) { $('#lista').insertAdjacentHTML('beforebegin', `<p class="erro">${esc(m)}</p>`); }
 
 async function carregar() {
@@ -487,6 +512,52 @@ $('#fSenha').addEventListener('submit', async e => {
   m.style.color = 'var(--mata2)'; m.textContent = 'Senha trocada! Use a nova senha no próximo acesso.';
   if (senhaObrigatoria) { senhaObrigatoria = false; setTimeout(async () => { $('#dlgSenha').hidden = true; $('#sFechar').hidden = false; try { await verificar(); } catch (err) { $('#telaLogin').hidden = false; $('#erroLogin').textContent = err.message; } }, 900); }
 });
+async function chamarEquipe(corpo) {
+  const { data, error } = await sb.functions.invoke('equipe', { body: corpo });
+  if (error) { let m = 'Não foi possível concluir.'; try { const j = await error.context.json(); if (j && j.erro) m = j.erro; } catch (e) {} throw new Error(m); }
+  if (data && data.erro) throw new Error(data.erro);
+  return data;
+}
+function mostrarCred(nome, email, senha) {
+  const link = location.origin + '/';
+  const txt = `Olá, ${nome}! Seu acesso ao painel da Adventure foi criado.\n\nLink: ${link}\nToque no cadeado (Diretor de campo) no canto da tela.\nE-mail: ${email}\nSenha provisória: ${senha}\n\nNo primeiro acesso, você vai criar sua própria senha.`;
+  $('#lCred').innerHTML = `<div class="cred"><b>Envie estes dados ao líder</b> (eles só aparecem agora):<pre id="lTxt"></pre><button class="btn" type="button" id="lCopiar">Copiar mensagem</button></div>`;
+  $('#lTxt').textContent = txt;
+  $('#lCopiar').addEventListener('click', async () => { try { await navigator.clipboard.writeText(txt); $('#lCopiar').textContent = 'Copiado!'; } catch (e) { $('#lCopiar').textContent = 'Selecione e copie o texto acima'; } });
+}
+async function carregarEquipe() {
+  const { data, error } = await sb.rpc('equipe');
+  if (error) { $('#boxEquipe').hidden = true; return; }
+  const lid = (data && data.lideres) || [];
+  $('#equipe').innerHTML = lid.map(l => `<div class="eq"><span class="q">${esc(l.nome || 'Sem nome')}${l.admin ? '<span class="badge">diretor</span>' : '<span class="badge" style="background:var(--line);color:var(--ink)">líder</span>'}${l.primeiro_acesso ? '<span class="badge esp">aguardando 1º acesso</span>' : ''}${l.eu ? ' (você)' : ''}<small>${esc(l.email)}</small></span>
+    ${l.eu || l.admin ? '' : `<button class="btn sec" type="button" data-ns="${esc(l.id)}" data-nome="${esc(l.nome || '')}">Nova senha provisória</button><button class="btn sec" type="button" data-rm="${esc(l.id)}">Remover acesso</button>`}</div>`).join('');
+}
+$('#fLider').addEventListener('submit', async e => {
+  e.preventDefault();
+  const nome = $('#lNome').value.trim(), email = $('#lEmail').value.trim(), m = $('#lMsg');
+  m.style.color = 'var(--erro)'; $('#lCred').innerHTML = '';
+  if (!nome) { m.textContent = 'Informe o nome do líder.'; return; }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { m.textContent = 'Informe um e-mail válido.'; return; }
+  $('#lCriar').disabled = true; m.style.color = 'var(--mute)'; m.textContent = 'Criando…';
+  try {
+    const r = await chamarEquipe({ acao: 'criar', nome, email });
+    m.style.color = 'var(--mata2)'; m.textContent = 'Acesso criado!';
+    $('#lNome').value = ''; $('#lEmail').value = '';
+    mostrarCred(nome, r.email, r.senha); await carregarEquipe();
+  } catch (err) { m.style.color = 'var(--erro)'; m.textContent = err.message; }
+  $('#lCriar').disabled = false;
+});
+$('#equipe').addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.conf !== '1') { b.dataset.conf = '1'; b.dataset.rot = b.textContent; b.textContent = b.dataset.rm ? 'Confirmar remoção' : 'Confirmar nova senha'; setTimeout(() => { if (b.isConnected && b.dataset.conf === '1') { b.dataset.conf = ''; b.textContent = b.dataset.rot; } }, 5000); return; }
+  b.disabled = true; $('#lCred').innerHTML = ''; const m = $('#lMsg');
+  try {
+    if (b.dataset.rm) { await chamarEquipe({ acao: 'remover', user_id: b.dataset.rm }); m.style.color = 'var(--mata2)'; m.textContent = 'Acesso removido.'; }
+    else { const r = await chamarEquipe({ acao: 'nova_senha', user_id: b.dataset.ns }); m.style.color = 'var(--mata2)'; m.textContent = 'Nova senha provisória gerada.'; mostrarCred(b.dataset.nome || 'líder', r.email, r.senha); }
+    await carregarEquipe();
+  } catch (err) { m.style.color = 'var(--erro)'; m.textContent = err.message; b.disabled = false; }
+});
+
 function fechar() { $('#ficha').hidden = true; document.body.style.overflow = ''; aberto = null; }
 $('#fFechar').addEventListener('click', fechar);
 $('#ficha').addEventListener('click', e => { if (e.target.id === 'ficha') fechar(); });
